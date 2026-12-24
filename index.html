@@ -877,7 +877,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
   var STEPS = ['Start', 'You', 'Exams', 'Topics', 'Plans', 'Create'];
 
   /* ------------------------------------------------ helpers on subjects */
-  var TT = window.EXAM_TT || [];
+  var TT = (window.EXAM_TT || []).filter(function (e) { return e.lvl === 'AL'; }); // A Level papers only
   function libOf(id) { return LIB.filter(function (x) { return x.id === id; })[0]; }
   function ttFor(s) { return s.tt ? TT.map(function (e, i) { e.i = i; return e; }).filter(function (e) { return e.subj === s.tt; }) : []; }
   function fmtT(e) { return e.paper + ' · ' + fmt(e.day) + ' ' + e.start + '–' + e.end; }
@@ -895,8 +895,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
   function addLibSubject(id) {
     var l = libOf(id); if (!l) return;
     var s = { id: id, tt: l.tt || '', name: l.name, lvl: 'AL', groups: [], exams: [] };
-    var has = ttFor(s); if (has.length && !has.some(function (e) { return e.lvl === 'AL'; })) s.lvl = 'AS';
-    s.groups = buildGroups(id, s.lvl); defaultTicks(s); W.subjects.push(s);
+        s.groups = buildGroups(id, s.lvl); defaultTicks(s); W.subjects.push(s);
   }
   function hasSubject(id) { return W.subjects.some(function (s) { return s.id === id; }); }
   function dayList(a, b) { var out = [], d = a; while (d <= b && out.length < 400) { out.push(d); d = PK.addDays(d, 1); } return out; }
@@ -1036,18 +1035,18 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     var cards = LIB.filter(function (l) { return l.tt && inTT[l.tt]; }), others = LIB.filter(function (l) { return !(l.tt && inTT[l.tt]); });
     function chip(l) { var on = hasSubject(l.id); return '<button class="wz-sub' + (on ? ' on' : '') + '" data-w="toggleSub" data-id="' + l.id + '" aria-pressed="' + on + '"><b>' + esc(l.name) + '</b></button>'; }
     var custom = W.subjects.filter(function (s) { return !s.id; });
-    var h = '<h2>Which exams do you have?</h2><p class="wz-lead">Tap every subject you sit. Then choose AS or A Level and tick your papers. Dates and times come from the Park International School trial timetable, January 2027. At another school? Use “Add a paper” and type yours.</p><div class="wz-subs">' + cards.map(chip).join('') + '</div>' +
+    var h = '<h2>Which exams do you have?</h2><p class="wz-lead">Tap every subject you sit, then tick your A Level papers. Dates and times come from the Park International School trial timetable, January 2027. At another school? Use “Add a paper” and type yours.</p><div class="wz-subs">' + cards.map(chip).join('') + '</div>' +
       '<details class="wz-more"' + (others.some(function (l) { return hasSubject(l.id); }) || custom.length ? ' open' : '') + '><summary>Subject not in the timetable?</summary><div class="wz-subs" style="margin-top:8px">' + others.map(chip).join('') + '</div><div class="fld" style="margin-top:10px"><label for="w-cs">Or add your own subject</label><div class="wz-row"><input id="w-cs" placeholder="e.g. Music"><button class="btn sm" data-w="addCustom">Add</button></div></div></details>';
     h += W.subjects.map(function (s, si) {
       var tt = ttFor(s), shown = tt.filter(function (e) { return e.lvl === s.lvl; });
-      var seg = s.tt ? '<div class="seg" role="group" aria-label="Level">' + [['AS', 'AS'], ['AL', 'A Level']].map(function (o) { return '<button data-w="lvl" data-s="' + si + '" data-l="' + o[0] + '" aria-pressed="' + (s.lvl === o[0]) + '" class="lv">' + o[1] + '</button>'; }).join('') + '</div>' : '';
+      var seg = '';
       var papers = shown.map(function (e) {
         var on = s.exams.some(function (x) { return x.tt === e.i; });
         return '<button class="wz-paper" data-w="paper" data-s="' + si + '" data-t="' + e.i + '" aria-pressed="' + on + '"><span class="bx" aria-hidden="true"></span><span>' + esc(e.paper) + '<small>' + esc(fmt(e.day)) + ' · ' + e.start + '–' + e.end + '</small></span></button>';
       }).join('');
       var manual = s.exams.map(function (e, ei) { return e.manual ? '<div class="wz-row wrap4"><input aria-label="Paper name" data-w-ex data-s="' + si + '" data-e="' + ei + '" data-f="title" value="' + esc(e.title) + '"><input type="date" aria-label="Date" data-w-ex data-s="' + si + '" data-e="' + ei + '" data-f="day" value="' + esc(e.day) + '"><input type="time" aria-label="Start time" data-w-ex data-s="' + si + '" data-e="' + ei + '" data-f="start" value="' + esc(e.start) + '"><input type="number" min="15" max="300" step="5" aria-label="Length in minutes" data-w-ex data-s="' + si + '" data-e="' + ei + '" data-f="dur" value="' + esc(e.dur) + '"><button class="ibtn" data-w="delExam" data-s="' + si + '" data-e="' + ei + '" aria-label="Remove paper">×</button></div>' : ''; }).join('');
       return '<section class="wz-subj"><h3>' + esc(s.name) + '<button class="btn sm" data-w="delSub" data-i="' + si + '">Remove</button></h3>' + seg +
-        (s.tt ? (shown.length ? '<div class="wz-papers">' + papers + '</div>' : '<p class="note-sm">No ' + (s.lvl === 'AS' ? 'AS' : 'A Level') + ' papers for ' + esc(s.name) + ' in the timetable.</p>') : '') +
+        (s.tt ? (shown.length ? '<div class="wz-papers">' + papers + '</div>' : '<p class="note-sm">No A Level papers for ' + esc(s.name) + ' in the timetable. Use “Add a paper”.</p>') : '') +
         (manual ? '<div style="margin-top:8px">' + manual + '</div><p class="note-sm">Columns: name, date, start time, length in minutes.</p>' : '') +
         '<button class="btn sm" data-w="addExam" data-s="' + si + '" style="margin-top:8px">+ Add a paper</button></section>';
     }).join('');
