@@ -356,6 +356,8 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
 .warnbar{background:#7a1d1d;color:#fff;padding:12px 16px;line-height:1.4;font-size:14px;text-align:left;position:sticky;top:0;z-index:30}
 .warnbar .btn{margin-left:8px}
 
+.how{white-space:pre-line}
+
 [hidden]{display:none!important}
 #wiz .wz-hero{background:linear-gradient(135deg,#0d1530 0%,#1d2f78 62%,#1f5bff 130%);color:#fff;padding:22px 0 20px}
 #wiz .wz-hero h1{font:700 clamp(34px,7vw,56px)/.95 var(--display);text-transform:uppercase;margin-top:6px}
@@ -496,7 +498,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     cfg.groups.forEach(function (gr) {
       var o = { key: gr.key, subj: gr.subj, exam: gr.exam, title: gr.title, badge: gr.badge || '', items: [] };
       gr.items.forEach(function (it, i) {
-        var x = { id: gr.key + '.' + i, g: gr.key, t: it[0], m: it[1] || 30, f: it[2] || '', h: it[3] || '', r: it[4] == null ? 0 : it[4] };
+        var x = { id: gr.key + '.' + i, g: gr.key, t: it[0], m: it[1] || 30, f: it[2] || '', h: it[3] || '', r: it[4] == null ? 0 : it[4], w: it[5] || '' };
         x.opt = x.f.indexOf('o') >= 0;
         o.items.push(x); ITEM[x.id] = x;
       });
@@ -524,16 +526,16 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
       var slotsCfg = cfg.slots, LATEST = toMin(cfg.latest || '22:00');
       var weights = {}; KEYS.forEach(function (k) { weights[k] = SUBJ[k].weight; });
 
-      var items = [], remMin = {}, remKind = {}, byExam = {}, learned = [];
+      var items = [], remMin = {}, remKind = {}, byExam = {}, learned = [], paceUse = {}, dayAllowed = null;
       GROUPS.forEach(function (g, gi) {
         g.items.forEach(function (it) {
-          var opt = it.f.indexOf('o') >= 0, ff = it.f.replace('o', '');
+          var opt = it.f.indexOf('o') >= 0, voc = it.f.indexOf('v') >= 0, ff = it.f.replace('o', '').replace('v', '');
           var kind = ff === 'p' ? 'practice' : ff === 'px' ? 'paper' : ff === 'x' ? 'drill' : 'learn';
           var ex = EX[g.exam]; if (!ex) return;
           if (opts.from && ex.day <= opts.from) return;
           if (SKIP[it.id]) return;
           var rr = RT[it.id] != null ? RT[it.id] : it.r, d0 = opts.from || START;
-          var rec = { it: it, kind: kind, g: g, gi: gi, exam: ex, subj: g.subj, m: it.m, done: false, opt: opt };
+          var rec = { it: it, kind: kind, g: g, gi: gi, exam: ex, subj: g.subj, m: it.m, done: false, opt: opt, vocab: voc };
           if (kind === 'learn' || kind === 'drill') {
             if (rr === 2) { learned.push({ it: it, subj: g.subj, due: addDays(d0, opts.from ? 2 : 4), step: 1, last: null, known: true }); return; }
             if (opts.from && STUDIED[it.id] && rr >= 1) { learned.push({ it: it, subj: g.subj, due: addDays(d0, 1), step: 1, last: null }); return; }
@@ -542,7 +544,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
           items.push(rec);
           (byExam[ex.id] = byExam[ex.id] || []).push(rec);
           remMin[ex.id] = (remMin[ex.id] || 0) + rec.m;
-          var k = ex.id + ':' + (opt ? 'opt' : kind === 'drill' ? 'learn' : kind);
+          var k = ex.id + ':' + (opt ? 'opt' : voc ? 'vocab' : kind === 'drill' ? 'learn' : kind);
           remKind[k] = (remKind[k] || 0) + 1;
         });
       });
@@ -557,11 +559,22 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
         if (rec.kind === 'practice') return learnDone(rec.exam);
         return learnDone(rec.exam) && rk(rec.exam.id, 'practice') === 0;
       }
+      function paceOk(r, out, day) {
+        var pc = cfg.pace && cfg.pace[r.g.key];
+        if (!pc) return true;
+        return (paceUse[day + '|' + r.g.key] || 0) + out.filter(function (o) { return o.g.key === r.g.key; }).length < pc;
+      }
       // items of exam e that can go in a block now, in order, fitting cap
       function pick(e, day, cap, paperCap, slotKind, restrictLearn) {
         var list = (byExam[e.id] || []).filter(function (r) { return !r.done; });
         if (!list.length || diffDays(day, e.day) < 2) return [];
         var out = [], left = cap;
+        if (slotKind === 'vocab') {
+          list.forEach(function (r) { if (r.vocab && r.m <= left && paceOk(r, out, day)) { out.push(r); left -= r.m; } });
+          return out;
+        }
+        list = list.filter(function (r) { return !r.vocab; });
+        if (!list.length) return [];
         var learnLeft = rk(e.id, 'learn') > 0;
         var cands = list.filter(function (r) { return phaseOk(r); });
         var core = cands.filter(function (r) { return !r.opt; });
@@ -573,6 +586,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
         var skipped = 0;
         for (var i = 0; i < cands.length && skipped < 4; i++) {
           var r = cands[i], lim = r.kind === 'paper' ? paperCap : left;
+          if (!paceOk(r, out, day)) continue;
           if (r.m <= lim) {
             if (r.kind === 'paper') { if (!out.length) { out.push(r); left = 0; } break; }
             out.push(r); left -= r.m;
@@ -589,6 +603,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
           var ex = L.it._ex || (L.it._ex = EX[GROUP[L.it.g].exam]);
           if (ex.day < day) return false;
           if (onlyExam && ex.id !== onlyExam) return false;
+          if (dayAllowed && !onlyExam && !dayAllowed[L.subj]) return false;
           return true;
         });
         if (!cands.length) return null;
@@ -623,6 +638,15 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
       function uniq(a) { var o = [], s = {}; a.forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; }
       function addBlock(day, start, dur, subj, kind, title, sub, itemIds) {
         var b = { id: 'b' + (++seq), day: day, start: start, dur: dur, subj: subj, kind: kind, title: title, sub: sub || '', how: howFor(kind, subj), items: itemIds || [], done: false, note: '' };
+        if ((kind === 'learn' || kind === 'drill') && itemIds && itemIds.length) {
+          if (itemIds.some(function (id) { return ITEM[id] && ITEM[id].w; })) {
+            var hs = uniq(itemIds.map(function (id) {
+              var it = ITEM[id]; if (!it) return '';
+              return it.w || howFor(it.f.indexOf('x') >= 0 ? 'drill' : 'learn', subj);
+            })).filter(Boolean);
+            b.how = hs.join('\n\n');
+          }
+        }
         blocks.push(b); return b;
       }
 
@@ -657,13 +681,34 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
         function nextBusy(t) { var nb = 24 * 60; busy.forEach(function (b) { if (b[0] > t && b[0] < nb) nb = b[0]; }); return nb; }
         function inBusy(t) { return busy.some(function (b) { return t >= b[0] && t < b[1]; }); }
 
+        dayAllowed = null;
+        var dayUsed = 0;
+        (opts.keep || []).forEach(function (b) { if (b.day === day && b.kind !== 'custom') dayUsed += b.dur; });
+        if (cfg.maxSubj) {
+          var forced = {}, nForced = 0;
+          examsToday.concat(examsTomorrow).forEach(function (e) { forced[e.subj] = 1; });
+          (opts.keep || []).forEach(function (b) { if (b.day === day && b.kind !== 'custom' && SUBJ[b.subj] && b.subj !== 'mix' && b.subj !== 'life') forced[b.subj] = 1; });
+          KEYS.forEach(function (k) { if (forced[k]) nForced++; });
+          var rank = KEYS.filter(function (k) { return !forced[k]; }).map(function (k) {
+            var best = 0;
+            var aggRem = 0, lastD = day;
+            subjExams[k].forEach(function (e) { if (diffDays(day, e.day) < 2) return; var r0 = (remMin[e.id] || 0) / daysLeft(day, e); if (r0 > best) best = r0; aggRem += remMin[e.id] || 0; if (e.day > lastD) lastD = e.day; });
+            if (cfg.rankAgg) { var r1 = aggRem / Math.max(1, diffDays(day, lastD) - 1) * cfg.rankAgg; if (r1 > best) best = r1; }
+            var dueRecall = learned.some(function (L) { return L.subj === k && L.due <= day; }) ? 15 : 0;
+            var deficit = share[k] * (usedAll + 60) - used[k];
+            return { k: k, sc: deficit * (cfg.deficitW == null ? 0.5 : cfg.deficitW) + best * (cfg.rateW == null ? 2 : cfg.rateW) + dueRecall };
+          }).sort(function (a, b) { return b.sc - a.sc; });
+          dayAllowed = forced;
+          var maxS = (cfg.maxSubjLate && day >= cfg.maxSubjLate[0]) ? cfg.maxSubjLate[1] : cfg.maxSubj;
+          for (var ri = 0; ri < rank.length && nForced < maxS; ri++) { dayAllowed[rank[ri].k] = 1; nForced++; }
+        }
         var prevSubj = null, usedSubjCount = {};
         slots.forEach(function (slot) {
           var min = slot.min || 25, placed = null, nominal = toMin(slot.start);
           for (var s = nominal; s <= nominal + 150; s += 15) {
             if (opts.after && day === opts.after.day && s < opts.after.min) continue;
             if (inBusy(s)) continue;
-            var cap = Math.min(slot.cap, nextBusy(s) - s - 5, LATEST - s);
+            var cap = Math.min(slot.cap, nextBusy(s) - s - 5, LATEST - s, cfg.maxDay ? cfg.maxDay - dayUsed : 1e9);
             if (cap >= min) { placed = { s: s, cap: cap }; break; }
           }
           if (!placed) return;
@@ -673,6 +718,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
           if (kind !== 'recall') {
             var best = null;
             KEYS.forEach(function (k) {
+              if (dayAllowed && !dayAllowed[k]) return;
               subjExams[k].forEach(function (e) {
                 var rate = (remMin[e.id] || 0) / daysLeft(day0, e);
                 if (rate <= 0) return;
@@ -696,11 +742,12 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
               } else { title = label(got[0].it.t); sub = titles[0]; }
               var b = addBlock(day, fromMin(start), dur, best.subj, bk, title, sub, got.map(function (r) { return r.it.id; }));
               got.forEach(function (r) {
+                paceUse[day + '|' + r.g.key] = (paceUse[day + '|' + r.g.key] || 0) + 1;
                 r.done = true; remMin[r.exam.id] -= r.m; used[r.subj] += r.m; usedAll += r.m;
-                var kk = r.exam.id + ':' + (r.opt ? 'opt' : r.kind === 'drill' ? 'learn' : r.kind); remKind[kk]--;
+                var kk = r.exam.id + ':' + (r.opt ? 'opt' : r.vocab ? 'vocab' : r.kind === 'drill' ? 'learn' : r.kind); remKind[kk]--;
                 if (r.kind === 'learn' || r.kind === 'drill') learned.push({ it: r.it, subj: r.subj, due: day, step: 0, last: null });
               });
-              busy.push([start - 5, start + dur]);
+              busy.push([start - 5, start + dur]); dayUsed += dur;
               prevSubj = best.subj; usedSubjCount[best.subj] = (usedSubjCount[best.subj] || 0) + 1;
               return;
             }
@@ -713,7 +760,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
           var rsub = labels.slice(0, 3).join(' · ') + (labels.length > 3 ? ' +' + (labels.length - 3) : '');
           addBlock(day, fromMin(start), rc.dur, rc.subj, 'recall', rtitle, rsub, rc.entries.map(function (L) { return L.it.id; }));
           markReviewed(rc.entries, day);
-          busy.push([start - 5, start + rc.dur]);
+          busy.push([start - 5, start + rc.dur]); dayUsed += rc.dur;
           prevSubj = rc.subj; usedSubjCount[rc.subj] = (usedSubjCount[rc.subj] || 0) + 1;
         });
       });
@@ -772,7 +819,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     { id: 'pt', tt: 'Portuguese', name: 'Portuguese', groups: [
       T('Essay topics', ['Generation gap', 'The media', 'Employment and unemployment', 'Free-time activities', 'Social and economic development', 'Essay structure and connectors']),
       T('Language', ['Vocabulary by topic', 'Grammar: conjuntivo', 'Grammar: infinitivo pessoal and pronoun placement', 'Reading comprehension technique', 'Final task: using both passages']),
-      T('Texts (rename to your set texts)', ['Text 1: plot, characters, themes', 'Text 1: key quotes and analysis', 'Text 2: plot, characters, themes', 'Text 2: key quotes and analysis', 'Text 3: plot, characters, themes', 'Text 3: key quotes and analysis'])
+      T('Paper 4 texts (mock: O Meu Pé de Laranja Lima and A Rainha Ginga)', ['O Meu Pé de Laranja Lima: plot, characters, themes', 'O Meu Pé de Laranja Lima: key quotes and analysis', 'A Rainha Ginga: plot, characters, themes', 'A Rainha Ginga: key quotes and analysis', 'Paper 4 technique: 500–600 words, passage commentary or essay'])
     ] },
     { id: 'math', tt: 'Mathematics', name: 'Mathematics', groups: [
       T('Pure Mathematics 1', ['Quadratics', 'Functions', 'Coordinate geometry', 'Circular measure', 'Trigonometry', 'Series', 'Differentiation', 'Integration']),
@@ -1189,7 +1236,7 @@ window.__startPlanner = function () {
   var timer = null, audioCtx = null, cloudDoc = null, cloudT = null, saveT = null;
 
   function seed() {
-    return { v: 1, blocks: P.buildPlan(), events: P.seedEvents(), exams: JSON.parse(JSON.stringify(P.EXAMS)), topics: P.initialTopics ? P.initialTopics() : {}, sessions: [], updatedAt: 1, seq: 1 };
+    return { v: 1, blocks: P.buildPlan(), events: P.seedEvents(), exams: JSON.parse(JSON.stringify(P.EXAMS)), topics: P.initialTopics ? P.initialTopics() : {}, sessions: [], updatedAt: 1, seq: 1, groupKeys: P.GROUPS.map(function (g) { return g.key; }) };
   }
   function loadLocal() {
     try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); if (o && o.blocks && o.exams) return o; } } catch (e) {}
@@ -2105,12 +2152,20 @@ window.__startPlanner = function () {
     var ft = $('#foot'); if (ft && P.CREDIT) ft.textContent = P.CREDIT;
     S = loadLocal() || seed();
     if (!S.sessions) S.sessions = []; if (!S.topics) S.topics = {}; if (!S.rate) S.rate = {}; if (!S.friends) S.friends = {};
-    if (S.lastReplan !== todayStr() && missedBlocks()) { replan(); save(); window.__caughtUp = true; }
+    var allKeys = P.GROUPS.map(function (g) { return g.key; });
+    if (!S.groupKeys) S.groupKeys = allKeys.filter(function (k) { return (P.cfg.added || []).indexOf(k) < 0; });
+    if (allKeys.some(function (k) { return S.groupKeys.indexOf(k) < 0; })) {
+      var ep = P.cfg.examPatch || {};
+      (S.exams || []).forEach(function (e) { var pch = ep[e.id]; if (pch) Object.keys(pch).forEach(function (k) { e[k] = pch[k]; }); });
+      replan(); S.groupKeys = allKeys; save(); window.__newTopics = true;
+    }
+    else if (S.lastReplan !== todayStr() && missedBlocks()) { replan(); save(); window.__caughtUp = true; }
     ui.day = clamp2(todayStr()); ui.centerStrip = true;
     loadTimer();
     render();
     storageGuard();
-    if (window.__caughtUp) toast('You missed some blocks, so the plan was rewritten from today.');
+    if (window.__newTopics) toast(P.cfg.addedMsg || 'New topics were added and your plan was updated.');
+    else if (window.__caughtUp) toast('You missed some blocks, so the plan was rewritten from today.');
     if (timer && remaining() <= 0) renderDock();
     initCloud();
     window.__app = { S: function () { return S; }, ui: ui, render: render, A: A, replan: replan };

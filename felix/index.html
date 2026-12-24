@@ -746,7 +746,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
 
   var EXAMS = [
     { id: 'pt3', day: '2027-01-13', start: '14:00', dur: 90, subj: 'pt', title: 'Portuguese Paper 3 · Essay', note: 'Choose 1 of 5 questions, 250–400 words. 24 marks language, 16 content.' },
-    { id: 'pt4', day: '2027-01-14', start: '08:45', dur: 150, subj: 'pt', title: 'Portuguese Paper 4 · Texts', note: 'Three answers of 500–600 words on three different texts, at least one from each section (2026 syllabus). You study two books: check with your teacher what the mock asks.', warn: true },
+    { id: 'pt4', day: '2027-01-14', start: '08:45', dur: 100, subj: 'pt', title: 'Portuguese Paper 4 · Texts', note: 'Mock, from your teacher: two books. O Meu Pé de Laranja Lima: you choose to answer 1 or 2 questions. A Rainha Ginga: 1 question. 500–600 words each; over 600 words caps your band. The school timetable gives 08:45–10:25 (100 minutes), so plan about 45 minutes an answer.', warn: true },
     { id: 'dt3', day: '2027-01-18', start: '08:45', dur: 150, subj: 'dt', title: 'DT Paper 3 · Written', note: '100 marks: 48 structured, 12 for two extended answers, 40 for the design question. A Level topics 13–18 plus AS content.' },
     { id: 'es3', day: '2027-01-19', start: '08:45', dur: 120, subj: 'es', title: 'Spanish Paper 3 · Literature', note: 'Section A: passage on Bernarda Alba. Section B: essay on Como agua para chocolate. 20 marks each, 400–500 words.' },
     { id: 'es2', day: '2027-01-20', start: '08:45', dur: 120, subj: 'es', title: 'Spanish Paper 2 · Writing', note: 'Q1 argumentative or discursive, then Q2 descriptive or Q3 narrative. 300–400 words each, 20 marks each.' },
@@ -985,29 +985,32 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     ['Narrative voice and symbols: a child’s view, the orange tree, humour and sadness, the ending']
   ]);
   g('ptP4aa', 'pt', 'pt4', 'Laranja Lima · analysis (Section 1)', [
-    ['Section 1 method: passage commentary or essay, 500–600 words (over 600 caps your band)', 30],
+    ['Section 1 method: passage commentary or essay, 500–600 words (over 600 caps your band). You may answer 1 or 2 questions on this book', 30],
     ['Learn 8 key quotes with chapter and meaning, in Portuguese', 45],
     ['Language and style: child voice, colloquial register, dialogue, humour against sadness', 30],
     ['Essay plans: childhood vs the adult world, poverty and violence, Zezé and the Portuga', 60],
     ['Passage commentary 1, timed 40 minutes', 45, 'p'],
-    ['Passage commentary 2, timed 40 minutes', 45, 'p'],
+    ['Passage commentary 2, timed 40 minutes', 45, 'po'],
     ['Timed essay (45 minutes) and self-mark', 60, 'p'],
     ['Second timed essay on a different question (45 minutes)', 60, 'po']
   ]);
-  g('ptLLP', 'pt', 'pt4', 'Luanda, Lisboa, Paraíso · the basics', [
-    ['Author and context: Djaimilia Pereira de Almeida, 2018, Angola and Portugal, colonial legacy'],
-    ['Plot overview: Cândido and his son Aquilino, from Luanda to Lisbon'],
-    ['Structure: the three places of the title and the time span'],
-    ['Characters and relationships: Cândido, Aquilino and those around them'],
-    ['Themes: migration and exile, belonging, racism and exclusion, poverty, father and son, memory'],
-    ['Narrator, language and style: irony, social critique, the Lisbon setting']
+  g('ptRG', 'pt', 'pt4', 'A Rainha Ginga · the basics', [
+    ['Author and context: José Eduardo Agualusa (Angola), published 2014; the real Queen Njinga (Ginga) Mbande, 1582–1663', 25, '', 'Her kingdoms: Ndongo and Matamba. The setting is 17th-century Angola under Portuguese colonial rule.'],
+    ['Narrator: Padre Francisco José da Santa Cruz, a Brazilian priest who becomes Ginga’s secretary', 25, '', 'He starts loyal to Church and crown, then leaves the Church and joins the Gypsies as Melchior Boa-Noite.'],
+    ['Structure: ten chapters, each followed by an epilogue (check your edition)', 15],
+    ['Plot, chapters 1 to 3'],
+    ['Plot, chapters 4 to 7'],
+    ['Plot, chapters 8 to 10 and the ending'],
+    ['Characters: Ginga, Padre Francisco, Ngola Mbandi (her brother), Domingos Vaz, Muxima, Cipriano Gaivoto, Samba N’Zila, Padre Jerónimo', 25, '', 'Africans, Portuguese, Dutch, Gypsies and Brazilians all appear.'],
+    ['Themes: colonialism and the Church, resistance and tradition, identity, gender, who tells history', 25]
   ]);
-  g('ptLLPa', 'pt', 'pt4', 'Luanda, Lisboa, Paraíso · analysis (Section 2)', [
-    ['Section 2 method: two essay questions per text on central issues, 500–600 words', 30],
-    ['Learn 8 key quotes with part and meaning', 45],
-    ['Essay plans: exile and belonging, father and son, racism and exclusion', 60],
-    ['Timed essay 1 (50 minutes) and self-mark', 60, 'p'],
-    ['Timed essay 2 on a different question (50 minutes)', 60, 'po'],
+  g('ptRGa', 'pt', 'pt4', 'A Rainha Ginga · analysis (Section 1)', [
+    ['Method: one question, a passage commentary or an essay, 500–600 words (over 600 caps your band)', 30, '', 'In the official paper each question is 25 marks and the passage option uses an extract from one chapter.'],
+    ['Learn 8 key quotes with chapter and meaning, in Portuguese', 45],
+    ['Essay plans: colonialism and the Church, Ginga as a ruler and her gender, the narrator’s change', 45],
+    ['Passage commentary, timed 40 minutes', 45, 'p'],
+    ['Timed essay (45 minutes) and self-mark', 60, 'p'],
+    ['Second timed answer on the other question type (45 minutes)', 60, 'po']
   ]);
   g('ptR', 'pt', 'pt2', 'Paper 2 · Reading and Writing: technique', [
     ['Format: Passage 1 (vocab 5, grammar 5, comprehension 20), Passage 2 (comprehension 20), final task 20', 20, '', '70 marks, 1h45, all in Portuguese.'],
@@ -1015,7 +1018,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     ['Grammatical manipulation: verb forms, pronouns, agreement', 30],
     ['Comprehension: answer in your own words, never copy whole sentences', 30],
     ['Final task (about 140 words): use both passages plus your own opinion', 30],
-    ['Grammar review: conjuntivo, infinitivo pessoal, pronoun placement, passive, prepositions', 30]
+    ['Grammar review: passive and prepositions (conjuntivo and pronouns are in the grammar drills)', 15]
   ]);
   g('ptRp', 'pt', 'pt2', 'Paper 2 · practice', [
     ['Past paper 9718/02 June 2022, timed 1h45', 105, 'pxo']
@@ -1053,7 +1056,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     'Spanish Paper 2 Writing (40 marks): Q1 argumentative or discursive (compulsory) 20 marks, then Q2 descriptive or Q3 narrative 20 marks. 300–400 words each. Content 8, range 6, accuracy 6.',
     'Spanish Paper 1 Reading (40 marks, multiple choice and gap fill): vocabulary in context and connectors.',
     'Portuguese Paper 3 Essay (40 marks): choose 1 of 5 questions, 250–400 words. 24 marks language, 16 marks content.',
-    'Portuguese Paper 4 Texts (75 marks): three answers of 500–600 words on three different texts. Over 600 words caps your band.',
+    'Portuguese Paper 4 Texts (mock): two books. O Meu Pé de Laranja Lima: answer 1 or 2 questions, your choice. A Rainha Ginga: answer 1 question. 500–600 words each, over 600 words caps your band. The official June paper asks for three texts with at least one from each section, so ask your teacher what the real exam will use.',
     'Portuguese Paper 2 Reading and Writing (70 marks): two passages with comprehension, a vocabulary and grammar section, and a final task of about 140 words.'
   ];
   var DAYNOTE = {
@@ -1094,8 +1097,9 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
       free: [{ id: 'V', start: '09:40', cap: 20, min: 15, kind: 'vocab' }, { id: 'M', start: '10:00', cap: 110, kind: 'deep' }, { id: 'M2', start: '11:50', cap: 60, kind: 'mid' }, { id: 'A1', start: '14:30', cap: 60, kind: 'mid' }, { id: 'A2', start: '15:50', cap: 60, kind: 'mid' }, { id: 'A3', start: '17:00', cap: 45, kind: 'mid' }, { id: 'E', start: '19:30', cap: 30, kind: 'recall' }],
       school: [{ id: 'V', start: '15:45', cap: 20, min: 15, kind: 'vocab' }, { id: 'S1', start: '16:15', cap: 45, kind: 'mid' }, { id: 'S2', start: '17:15', cap: 45, kind: 'mid' }, { id: 'S3', start: '18:15', cap: 40, kind: 'mid' }, { id: 'E', start: '19:30', cap: 30, kind: 'recall' }]
     },
+    examPatch: (function () { var e = EXAMS.filter(function (x) { return x.id === 'pt4'; })[0]; return { pt4: { dur: e.dur, note: e.note } }; })(),
     maxSubj: 2, maxDay: 305, rankAgg: 1,
-    pace: { esIV: 1, esPor: 1 }, added: ['esIV', 'esPor', 'esD'], addedMsg: 'Your plan was updated: about 5 hours a day, 2 subjects a day, and a daily 20-minute words block.',
+    pace: { esIV: 1, esPor: 1 }, added: ['esIV', 'esPor', 'esD', 'ptRG', 'ptRGa'], addedMsg: 'Your plan was updated: A Rainha Ginga replaces Luanda, Lisboa, Paraíso for Portuguese Paper 4.',
     light: ['2026-12-31'], deficitW: 0.5, rateW: 2, how: HOW, always: ALWAYS, daynote: DAYNOTE, coach: COACH,
     recallTitle: { dt: 'Flashcard recall · DT' },
     fixed: [
@@ -2064,7 +2068,11 @@ window.__startPlanner = function () {
     if (!S.sessions) S.sessions = []; if (!S.topics) S.topics = {}; if (!S.rate) S.rate = {}; if (!S.friends) S.friends = {};
     var allKeys = P.GROUPS.map(function (g) { return g.key; });
     if (!S.groupKeys) S.groupKeys = allKeys.filter(function (k) { return (P.cfg.added || []).indexOf(k) < 0; });
-    if (allKeys.some(function (k) { return S.groupKeys.indexOf(k) < 0; })) { replan(); S.groupKeys = allKeys; save(); window.__newTopics = true; }
+    if (allKeys.some(function (k) { return S.groupKeys.indexOf(k) < 0; })) {
+      var ep = P.cfg.examPatch || {};
+      (S.exams || []).forEach(function (e) { var pch = ep[e.id]; if (pch) Object.keys(pch).forEach(function (k) { e[k] = pch[k]; }); });
+      replan(); S.groupKeys = allKeys; save(); window.__newTopics = true;
+    }
     else if (S.lastReplan !== todayStr() && missedBlocks()) { replan(); save(); window.__caughtUp = true; }
     ui.day = clamp2(todayStr()); ui.centerStrip = true;
     loadTimer();
