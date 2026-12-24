@@ -353,6 +353,11 @@ html.stadium .rg{background:rgba(17,26,51,.88)}
 .rd.r0{background:#d12a2a}.rd.r1{background:#e0a100}.rd.r2{background:#0c9a6b}
 html.stadium .frbox{background:rgba(17,26,51,.88)}
 
+.warnbar{background:#7a1d1d;color:#fff;padding:12px 16px;line-height:1.4;font-size:14px;text-align:left;position:sticky;top:0;z-index:30}
+.warnbar .btn{margin-left:8px}
+
+.how{white-space:pre-line}
+
 </style>
 </head>
 <body>
@@ -427,7 +432,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     cfg.groups.forEach(function (gr) {
       var o = { key: gr.key, subj: gr.subj, exam: gr.exam, title: gr.title, badge: gr.badge || '', items: [] };
       gr.items.forEach(function (it, i) {
-        var x = { id: gr.key + '.' + i, g: gr.key, t: it[0], m: it[1] || 30, f: it[2] || '', h: it[3] || '', r: it[4] == null ? 0 : it[4] };
+        var x = { id: gr.key + '.' + i, g: gr.key, t: it[0], m: it[1] || 30, f: it[2] || '', h: it[3] || '', r: it[4] == null ? 0 : it[4], w: it[5] || '' };
         x.opt = x.f.indexOf('o') >= 0;
         o.items.push(x); ITEM[x.id] = x;
       });
@@ -455,7 +460,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
       var slotsCfg = cfg.slots, LATEST = toMin(cfg.latest || '22:00');
       var weights = {}; KEYS.forEach(function (k) { weights[k] = SUBJ[k].weight; });
 
-      var items = [], remMin = {}, remKind = {}, byExam = {}, learned = [];
+      var items = [], remMin = {}, remKind = {}, byExam = {}, learned = [], paceUse = {};
       GROUPS.forEach(function (g, gi) {
         g.items.forEach(function (it) {
           var opt = it.f.indexOf('o') >= 0, ff = it.f.replace('o', '');
@@ -504,6 +509,8 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
         var skipped = 0;
         for (var i = 0; i < cands.length && skipped < 4; i++) {
           var r = cands[i], lim = r.kind === 'paper' ? paperCap : left;
+          var pc = cfg.pace && cfg.pace[r.g.key];
+          if (pc && (paceUse[day + '|' + r.g.key] || 0) + out.filter(function (o) { return o.g.key === r.g.key; }).length >= pc) continue;
           if (r.m <= lim) {
             if (r.kind === 'paper') { if (!out.length) { out.push(r); left = 0; } break; }
             out.push(r); left -= r.m;
@@ -554,6 +561,15 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
       function uniq(a) { var o = [], s = {}; a.forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; }
       function addBlock(day, start, dur, subj, kind, title, sub, itemIds) {
         var b = { id: 'b' + (++seq), day: day, start: start, dur: dur, subj: subj, kind: kind, title: title, sub: sub || '', how: howFor(kind, subj), items: itemIds || [], done: false, note: '' };
+        if ((kind === 'learn' || kind === 'drill') && itemIds && itemIds.length) {
+          if (itemIds.some(function (id) { return ITEM[id] && ITEM[id].w; })) {
+            var hs = uniq(itemIds.map(function (id) {
+              var it = ITEM[id]; if (!it) return '';
+              return it.w || howFor(it.f.replace('o', '') === 'x' ? 'drill' : 'learn', subj);
+            })).filter(Boolean);
+            b.how = hs.join('\n\n');
+          }
+        }
         blocks.push(b); return b;
       }
 
@@ -627,6 +643,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
               } else { title = label(got[0].it.t); sub = titles[0]; }
               var b = addBlock(day, fromMin(start), dur, best.subj, bk, title, sub, got.map(function (r) { return r.it.id; }));
               got.forEach(function (r) {
+                paceUse[day + '|' + r.g.key] = (paceUse[day + '|' + r.g.key] || 0) + 1;
                 r.done = true; remMin[r.exam.id] -= r.m; used[r.subj] += r.m; usedAll += r.m;
                 var kk = r.exam.id + ':' + (r.opt ? 'opt' : r.kind === 'drill' ? 'learn' : r.kind); remKind[kk]--;
                 if (r.kind === 'learn' || r.kind === 'drill') learned.push({ it: r.it, subj: r.subj, due: day, step: 0, last: null });
@@ -818,6 +835,32 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     ['Write one full timed essay (45 minutes) and self-mark', 60, 'p'],
     ['Second timed essay on the other question type (45 minutes)', 60, 'po'],
   ]);
+
+  /* ---------- Spanish: irregular verbs and portuñol (added 24 Dec) ---------- */
+  var MV = ' Method: cover the Spanish, write each form from the English, redo only the misses, then use 3 of them in sentences about your week. Re-test the misses tomorrow.';
+  var MP = ' Method: write the correct Spanish on paper without looking. Keep your own list of repeat mistakes and read it before every Spanish piece of writing.';
+  g('esIV', 'es', 'es3', 'Irregular verbs · verbos irregulares', [
+    ['Present: stem changes and irregular yo forms', 15, 'x', 'tener, venir, querer, poder, pedir, dormir; hago, pongo, salgo, traigo', 0,
+      'Must know: tener, venir, querer, poder, pedir, dormir in all six persons (e→ie, o→ue, e→i). Irregular yo forms: hago, pongo, salgo, traigo, conozco, doy, sé, voy.' + MV],
+    ['Preterite: ser/ir, dar, ver, then u-, i- and j-stems', 20, 'x', 'fui, di, vi; estuve, tuve, pude, puse; hice, quise, vine; dije, traje', 0,
+      'Must know: ser and ir are identical (fui, fuiste, fue, fuimos, fuisteis, fueron). dar: di, diste, dio, dimos, disteis, dieron. ver: vi, viste, vio, vimos, visteis, vieron. Irregular stems: estuv-, tuv-, pud-, pus-, sup-, hic- (hizo), quis-, vin-, dij-, traj-, with endings -e, -iste, -o, -imos, -isteis, -ieron (-eron after j: dijeron, trajeron). -ir verbs also change in he/she/they: pidió, durmieron, prefirió.' + MV],
+    ['Imperfect, future and conditional irregulars', 15, 'x', 'era, iba, veía; tendr-, har-, dir-, podr-', 0,
+      'Must know: only three irregular imperfects: ser (era), ir (iba), ver (veía). Future and conditional share one irregular stem: tendr-, har-, dir-, podr-, pondr-, saldr-, vendr-, querr-, sabr-, habr-. Future endings -é, -ás, -á, -emos, -éis, -án; conditional -ía, -ías, -ía, -íamos, -íais, -ían.' + MV],
+    ['Subjunctive, commands and participles', 15, 'x', 'sea, vaya, esté, dé, sepa, haya; ven, ten, haz, di, sal, pon', 0,
+      'Must know: irregular present subjunctive: sea, vaya, esté, dé, sepa, haya. All other verbs: take the yo form, drop the -o, swap the vowel (hablo→hable, como→coma). Tú commands, yes form only: ven, ten, haz, di, sal, pon, sé, ve. Participles: abierto, dicho, escrito, hecho, puesto, roto, visto, vuelto.' + MV]
+  ]);
+  g('esPor', 'es', 'es3', 'Portuñol · keep Portuguese out of your Spanish', [
+    ['Portuguese words that slip in: the 12 most common', 15, 'x', 'muito→muy/mucho, mas→pero, também→también, ainda→todavía', 0,
+      'Must know: muito→muy/mucho, mas→pero, também→también, ainda→todavía, depois→después, então→entonces, já→ya, só→solo, ou→o, e→y, onde→donde, ontem→ayer. Trap: Portuguese mas means but, Spanish más means more.' + MP],
+    ['Spelling patterns between the two languages', 15, 'x', '-ção→-ción, -dade→-dad, nh→ñ, lh→j, ch→ll', 0,
+      'Must know: -ção→-ción (informação→información), -dade→-dad (realidade→realidad), nh→ñ (montanha→montaña), lh→j (filho→hijo, trabalho→trabajo), ch→ll (chamar→llamar, chegar→llegar), ç→z or c (coração→corazón). Spanish has no ã, õ, ê, ô or à.' + MP],
+    ['False friends and gender flips', 15, 'x', 'cena, exquisito, embarazada, polvo; el viaje, el puente, la leche', 0,
+      'Must know: cena = dinner (Portuguese cena = scene). exquisito = delicious (Portuguese esquisito = strange). embarazada = pregnant (Portuguese embaraçada = embarrassed). polvo = dust (Portuguese polvo = octopus). Spanish masculine: el viaje, el paisaje, el puente, el árbol. Spanish feminine: la leche, la sangre, la sal, la señal.' + MP],
+    ['Grammar traps: personal a, estar + gerundio, muy/mucho', 15, 'x', 'veo a mi madre; estoy comiendo; hace dos años', 0,
+      'Must know: personal a before people: veo a mi madre (Portuguese has no a). estar + gerundio: estoy comiendo (Portuguese: estou a comer). muy + adjective or adverb, mucho + noun or verb (Portuguese uses muito for both). hace dos años = two years ago (Portuguese: há dois anos).' + MP],
+    ['Portuñol sweep: circle the Portuguese in one of your own texts', 15, 'x', 'Use an essay you already wrote.', 0,
+      'Use an essay or homework you already wrote in Spanish. Circle every word or ending that looks Portuguese and correct each one. Then write your top 5 repeat mistakes on a card and read it before you write in Spanish.']
+  ]);
   g('esW', 'es', 'es2', 'Paper 2 · Writing: techniques', [
     ['Task map: Q1 argumentative or discursive, then Q2 descriptive or Q3 narrative; 300–400 words each', 30, '', 'Each answer is 20 marks: content 8, range and organisation 6, accuracy 6.'],
     ['Argumentative: thesis, three arguments, counter-argument, conclusion, persuasive devices', 45],
@@ -829,7 +872,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     ['Grammar: imperfect subjunctive and conditional (si clauses)', 30],
     ['Grammar: perfect and pluperfect, passive and se impersonal', 30],
     ['Grammar: por/para, ser/estar, relative pronouns (cuyo, lo que)', 30],
-    ['Proofreading checklist: accents, agreement, verb endings, gender (last 5 minutes)', 15]
+    ['Proofreading checklist: accents, agreement, verb endings, gender, Portuguese words (last 5 minutes)', 15]
   ]);
   g('esWp', 'es', 'es2', 'Paper 2 · Writing: practice', [
     ['Timed argumentative essay (40 minutes), self-mark with the mark scheme', 60, 'p'],
@@ -997,6 +1040,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
       free: [{ id: 'M', start: '10:00', cap: 110, kind: 'deep' }, { id: 'M2', start: '11:50', cap: 60, kind: 'mid' }, { id: 'A1', start: '14:30', cap: 60, kind: 'mid' }, { id: 'A2', start: '15:50', cap: 60, kind: 'mid' }, { id: 'A3', start: '17:00', cap: 45, kind: 'mid' }, { id: 'E', start: '19:30', cap: 30, kind: 'recall' }],
       school: [{ id: 'S1', start: '16:15', cap: 45, kind: 'mid' }, { id: 'S2', start: '17:15', cap: 45, kind: 'mid' }, { id: 'S3', start: '18:15', cap: 40, kind: 'mid' }, { id: 'E', start: '19:30', cap: 30, kind: 'recall' }]
     },
+    pace: { esIV: 1, esPor: 1 }, added: ['esIV', 'esPor'], addedMsg: 'New Spanish topics added: Irregular verbs and Portuñol. Your plan was updated.',
     light: ['2026-12-31'], deficitW: 0.5, rateW: 2, how: HOW, always: ALWAYS, daynote: DAYNOTE, coach: COACH,
     recallTitle: { dt: 'Flashcard recall · DT' },
     fixed: [
@@ -1047,7 +1091,7 @@ window.__startPlanner = function () {
   var timer = null, audioCtx = null, cloudDoc = null, cloudT = null, saveT = null;
 
   function seed() {
-    return { v: 1, blocks: P.buildPlan(), events: P.seedEvents(), exams: JSON.parse(JSON.stringify(P.EXAMS)), topics: P.initialTopics ? P.initialTopics() : {}, sessions: [], updatedAt: 1, seq: 1 };
+    return { v: 1, blocks: P.buildPlan(), events: P.seedEvents(), exams: JSON.parse(JSON.stringify(P.EXAMS)), topics: P.initialTopics ? P.initialTopics() : {}, sessions: [], updatedAt: 1, seq: 1, groupKeys: P.GROUPS.map(function (g) { return g.key; }) };
   }
   function loadLocal() {
     try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); if (o && o.blocks && o.exams) return o; } } catch (e) {}
@@ -1323,6 +1367,22 @@ window.__startPlanner = function () {
       '<div class="rtiles">' + tiles + '</div><div class="rbar" aria-hidden="true"><i class="red" style="width:' + cnt[0] / tot * 100 + '%"></i><i class="yellow" style="width:' + cnt[1] / tot * 100 + '%"></i><i class="green" style="width:' + cnt[2] / tot * 100 + '%"></i></div>' +
       '<div class="filters">' + pills + '<input class="search" id="search" type="search" placeholder="Search topics" value="' + esc(ui.search) + '" aria-label="Search topics"></div>' + out +
       '<p class="note-sm">Blocks you have ticked, blocks you moved yourself and blocks you added are never changed. Missed blocks are put back into the plan.</p></div>';
+  }
+
+
+  /* ================= keep progress safe: storage checks and in-app browser warning ================= */
+  function storageGuard() {
+    var ok = true; try { localStorage.setItem('__t', '1'); ok = localStorage.getItem('__t') === '1'; localStorage.removeItem('__t'); } catch (e) { ok = false; }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua);
+    var inApp = /FBAN|FBAV|Instagram|Snapchat|MicroMessenger|WhatsApp|TikTok|musical_ly|GSA\/|Line\/|Telegram/i.test(ua) || (ios && !/Safari\//.test(ua) && !window.navigator.standalone);
+    var msg = '';
+    if (!ok) msg = '<b>Your progress is not being saved.</b> This browser blocks saving. Turn off Private Browsing, or open this page in Safari or Chrome.';
+    else if (inApp && !sessionStorage.getItem('mp-inapp-seen')) msg = '<b>You are inside another app’s browser.</b> It can wipe your progress. Open this page in Safari: tap the share or ⋯ button, then “Open in Safari”, or copy the link and paste it into Safari. <button class="btn sm" data-a="warnOk">OK</button>';
+    var el = document.getElementById('warnbar');
+    if (!msg) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'warnbar'; el.className = 'warnbar'; el.setAttribute('role', 'alert'); var m = document.getElementById('main'); m.parentNode.insertBefore(el, m); }
+    el.innerHTML = msg;
   }
 
   /* ================= friends: share codes, no server ================= */
@@ -1707,7 +1767,7 @@ window.__startPlanner = function () {
       'Recall blocks: short reviews of things you learned earlier. They come back after 1, 3, 7 and 14 days. Do them without notes first.',
       'Know it?: tap red, yellow or green for every topic and the plan for the days still to come rewrites itself.',
       'Friends: type your name, make your share code and send it to a friend. Paste their code to see their plan and get study-together suggestions from topics you both rated red. Nobody can edit anyone else’s plan.',
-      'Your progress is saved in this browser. Use the three dots menu to copy a backup, for example to move to another device.'
+      'Your progress is saved on this device, in this browser. Always open the same link in the same browser, and do not use Private Browsing. Use the three dots menu to copy a backup now and then, for example before you change phone.'
     ]);
     var html = '<div class="scrim" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">How to use this</h2><ol class="helplist">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol>' + (P.CREDIT ? '<p class="note-sm" style="margin-top:12px">' + esc(P.CREDIT) + '</p>' : '') + '<div class="acts"><button class="btn pri" data-a="closeModal">Got it</button></div></div></div>';
     openModal(html);
@@ -1783,6 +1843,7 @@ window.__startPlanner = function () {
     },
     subj: function (el) { ui.subj = el.dataset.v; render(); },
     grp: function (el) { var k = el.dataset.v; ui.open[k] = !ui.open[k]; ui.keepScroll = true; render(); },
+    warnOk: function () { try { sessionStorage.setItem('mp-inapp-seen', '1'); } catch (e) {} storageGuard(); },
     frMake: function () {
       if (!myName()) { toast('Type your name first.'); var i = $('#frname'); if (i) i.focus(); return; }
       encodeCard(myCard()).then(function (c) { ui.frCode = c; ui.keepScroll = true; render(); var t = $('#frcode'); if (t) { t.focus(); t.select(); } }, function () { toast('Could not make a code in this browser.'); });
@@ -1946,11 +2007,16 @@ window.__startPlanner = function () {
     var ft = $('#foot'); if (ft && P.CREDIT) ft.textContent = P.CREDIT;
     S = loadLocal() || seed();
     if (!S.sessions) S.sessions = []; if (!S.topics) S.topics = {}; if (!S.rate) S.rate = {}; if (!S.friends) S.friends = {};
-    if (S.lastReplan !== todayStr() && missedBlocks()) { replan(); save(); window.__caughtUp = true; }
+    var allKeys = P.GROUPS.map(function (g) { return g.key; });
+    if (!S.groupKeys) S.groupKeys = allKeys.filter(function (k) { return (P.cfg.added || []).indexOf(k) < 0; });
+    if (allKeys.some(function (k) { return S.groupKeys.indexOf(k) < 0; })) { replan(); S.groupKeys = allKeys; save(); window.__newTopics = true; }
+    else if (S.lastReplan !== todayStr() && missedBlocks()) { replan(); save(); window.__caughtUp = true; }
     ui.day = clamp2(todayStr()); ui.centerStrip = true;
     loadTimer();
     render();
-    if (window.__caughtUp) toast('You missed some blocks, so the plan was rewritten from today.');
+    storageGuard();
+    if (window.__newTopics) toast(P.cfg.addedMsg || 'New topics were added and your plan was updated.');
+    else if (window.__caughtUp) toast('You missed some blocks, so the plan was rewritten from today.');
     if (timer && remaining() <= 0) renderDock();
     initCloud();
     window.__app = { S: function () { return S; }, ui: ui, render: render, A: A, replan: replan };
