@@ -353,6 +353,9 @@ html.stadium .rg{background:rgba(17,26,51,.88)}
 .rd.r0{background:#d12a2a}.rd.r1{background:#e0a100}.rd.r2{background:#0c9a6b}
 html.stadium .frbox{background:rgba(17,26,51,.88)}
 
+.warnbar{background:#7a1d1d;color:#fff;padding:12px 16px;line-height:1.4;font-size:14px;text-align:left;position:sticky;top:0;z-index:30}
+.warnbar .btn{margin-left:8px}
+
 [hidden]{display:none!important}
 #wiz .wz-hero{background:linear-gradient(135deg,#0d1530 0%,#1d2f78 62%,#1f5bff 130%);color:#fff;padding:22px 0 20px}
 #wiz .wz-hero h1{font:700 clamp(34px,7vw,56px)/.95 var(--display);text-transform:uppercase;margin-top:6px}
@@ -974,7 +977,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
         'Recall blocks are short reviews that come back after 1, 3, 7 and 14 days. Try without notes first.',
         'Know it?: tap red, yellow or green for every topic and the plan for the days still to come rewrites itself.',
         'Friends: make your share code and send it to a friend. Paste their code to see their plan and get study-together suggestions from topics you both rated red. Nobody can edit anyone else’s plan.',
-        'Your plan is saved in this browser only. Use the three dots menu to copy a backup, for example to move to another device.'
+        'Your plan is saved on this device, in this browser. Always open the same link in the same browser, and do not use Private Browsing. Use the three dots menu to copy a backup now and then, for example before you change phone.'
       ]
     };
   }
@@ -1072,9 +1075,17 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
       '<p class="note-sm">From ' + esc(fmt(R.cfg.start)) + ' to ' + esc(fmt(R.cfg.end)) + '. Past papers are only placed after the topics of that exam are covered. You can drag every block afterwards.</p>' +
       '<div class="wz-nav"><button class="btn" data-w="back">Back</button><button class="btn pri" data-w="create">Create my planner</button></div>';
   }
+  function warnHtml() {
+    var ok = true; try { localStorage.setItem('__t', '1'); ok = localStorage.getItem('__t') === '1'; localStorage.removeItem('__t'); } catch (e) { ok = false; }
+    var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua);
+    var inApp = /FBAN|FBAV|Instagram|Snapchat|MicroMessenger|WhatsApp|TikTok|musical_ly|GSA\/|Line\/|Telegram/i.test(ua) || (ios && !/Safari\//.test(ua) && !window.navigator.standalone);
+    if (!ok) return '<div class="warnbar" role="alert"><b>Your progress will not be saved.</b> This browser blocks saving. Turn off Private Browsing, or open this page in Safari or Chrome.</div>';
+    if (inApp) return '<div class="warnbar" role="alert"><b>You are inside another app’s browser.</b> It can wipe your plan. Open this page in Safari: tap the share or ⋯ button, then “Open in Safari”, or copy the link and paste it into Safari.</div>';
+    return '';
+  }
   function render() {
     var v = [vStart, vYou, vExams, vTopics, vPlans, vCreate][W.step]();
-    $('#wiz').innerHTML = '<div class="wz-hero"><div class="wrap"><div class="kicker">Planner builder</div><h1>Mock planner</h1><div class="wz-by">Created by Felix</div></div></div><div class="wrap"><div class="wz-card">' + bar() + v + '</div></div>';
+    $('#wiz').innerHTML = warnHtml() + '<div class="wz-hero"><div class="wrap"><div class="kicker">Planner builder</div><h1>Mock planner</h1><div class="wz-by">Created by Felix</div></div></div><div class="wrap"><div class="wz-card">' + bar() + v + '</div></div>';
     window.scrollTo(0, 0);
   }
 
@@ -1454,6 +1465,22 @@ window.__startPlanner = function () {
       '<div class="rtiles">' + tiles + '</div><div class="rbar" aria-hidden="true"><i class="red" style="width:' + cnt[0] / tot * 100 + '%"></i><i class="yellow" style="width:' + cnt[1] / tot * 100 + '%"></i><i class="green" style="width:' + cnt[2] / tot * 100 + '%"></i></div>' +
       '<div class="filters">' + pills + '<input class="search" id="search" type="search" placeholder="Search topics" value="' + esc(ui.search) + '" aria-label="Search topics"></div>' + out +
       '<p class="note-sm">Blocks you have ticked, blocks you moved yourself and blocks you added are never changed. Missed blocks are put back into the plan.</p></div>';
+  }
+
+
+  /* ================= keep progress safe: storage checks and in-app browser warning ================= */
+  function storageGuard() {
+    var ok = true; try { localStorage.setItem('__t', '1'); ok = localStorage.getItem('__t') === '1'; localStorage.removeItem('__t'); } catch (e) { ok = false; }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua);
+    var inApp = /FBAN|FBAV|Instagram|Snapchat|MicroMessenger|WhatsApp|TikTok|musical_ly|GSA\/|Line\/|Telegram/i.test(ua) || (ios && !/Safari\//.test(ua) && !window.navigator.standalone);
+    var msg = '';
+    if (!ok) msg = '<b>Your progress is not being saved.</b> This browser blocks saving. Turn off Private Browsing, or open this page in Safari or Chrome.';
+    else if (inApp && !sessionStorage.getItem('mp-inapp-seen')) msg = '<b>You are inside another app’s browser.</b> It can wipe your progress. Open this page in Safari: tap the share or ⋯ button, then “Open in Safari”, or copy the link and paste it into Safari. <button class="btn sm" data-a="warnOk">OK</button>';
+    var el = document.getElementById('warnbar');
+    if (!msg) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'warnbar'; el.className = 'warnbar'; el.setAttribute('role', 'alert'); var m = document.getElementById('main'); m.parentNode.insertBefore(el, m); }
+    el.innerHTML = msg;
   }
 
   /* ================= friends: share codes, no server ================= */
@@ -1838,7 +1865,7 @@ window.__startPlanner = function () {
       'Recall blocks: short reviews of things you learned earlier. They come back after 1, 3, 7 and 14 days. Do them without notes first.',
       'Know it?: tap red, yellow or green for every topic and the plan for the days still to come rewrites itself.',
       'Friends: type your name, make your share code and send it to a friend. Paste their code to see their plan and get study-together suggestions from topics you both rated red. Nobody can edit anyone else’s plan.',
-      'Your progress is saved in this browser. Use the three dots menu to copy a backup, for example to move to another device.'
+      'Your progress is saved on this device, in this browser. Always open the same link in the same browser, and do not use Private Browsing. Use the three dots menu to copy a backup now and then, for example before you change phone.'
     ]);
     var html = '<div class="scrim" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">How to use this</h2><ol class="helplist">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol>' + (P.CREDIT ? '<p class="note-sm" style="margin-top:12px">' + esc(P.CREDIT) + '</p>' : '') + '<div class="acts"><button class="btn pri" data-a="closeModal">Got it</button></div></div></div>';
     openModal(html);
@@ -1914,6 +1941,7 @@ window.__startPlanner = function () {
     },
     subj: function (el) { ui.subj = el.dataset.v; render(); },
     grp: function (el) { var k = el.dataset.v; ui.open[k] = !ui.open[k]; ui.keepScroll = true; render(); },
+    warnOk: function () { try { sessionStorage.setItem('mp-inapp-seen', '1'); } catch (e) {} storageGuard(); },
     frMake: function () {
       if (!myName()) { toast('Type your name first.'); var i = $('#frname'); if (i) i.focus(); return; }
       encodeCard(myCard()).then(function (c) { ui.frCode = c; ui.keepScroll = true; render(); var t = $('#frcode'); if (t) { t.focus(); t.select(); } }, function () { toast('Could not make a code in this browser.'); });
@@ -2081,6 +2109,7 @@ window.__startPlanner = function () {
     ui.day = clamp2(todayStr()); ui.centerStrip = true;
     loadTimer();
     render();
+    storageGuard();
     if (window.__caughtUp) toast('You missed some blocks, so the plan was rewritten from today.');
     if (timer && remaining() <= 0) renderDock();
     initCloud();
