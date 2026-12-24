@@ -414,6 +414,19 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
 .wz-row.wrap4 input:first-child{grid-column:1/-1}
 .wz-row.wrap4 input[type=date],.wz-row.wrap4 input[type=time],.wz-row.wrap4 input[type=number]{flex:none;width:100%;padding:0 6px;font-size:14px}
 .wz-row.wrap4 .ibtn{min-width:36px;width:36px;height:40px;padding:0}
+.wz-card h3 .btn{margin-left:auto}
+.wz-papers{display:grid;gap:6px;margin-top:10px}
+.wz-paper{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);min-height:52px}
+.wz-paper span:last-child{display:grid;gap:1px;font-weight:700}
+.wz-paper small{color:var(--muted);font-weight:600}
+.wz-paper .bx{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center}
+.wz-paper[aria-pressed=true]{border-color:var(--accent)}
+.wz-paper[aria-pressed=true] .bx{background:var(--accent);border-color:var(--accent)}
+.wz-paper[aria-pressed=true] .bx::after{content:"";width:6px;height:11px;border:solid var(--accent-ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.wz-more{margin-top:12px}.wz-more summary{cursor:pointer;font-weight:700;padding:8px 0}
+.seg .lv{min-width:84px}
+.seg .lv[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.seg .lv{height:38px}
 
 </style>
 </head>
@@ -742,60 +755,92 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
 (function (root) {
   'use strict';
   function T(title, items) { return { title: title, items: items }; }
+  function TA(title, items) { return { title: title, items: items, A: true }; }
   var L = [
-    { id: 'dt', name: 'Design and Technology', groups: [
+    { id: 'dt', tt: 'Design & Technology', name: 'Design and Technology', groups: [
       T('AS Level topics', ['1 · Design process', '2 · Design principles', '3 · Communication', '4 · Design and technology in society', '5 · Sustainable design', '6 · Health and safety', '7 · Aesthetics and ergonomics', '8 · Materials and components', '9 · Stages in materials processing', '10 · Materials processing', '11 · Energy and control systems', '12 · Technology']),
-      T('A Level topics', ['13 · Industrial practices', '14 · Business and commercial practices', '15 · Quantity production', '16 · Materials processing in industry', '17 · Quality systems', '18 · Digital technology'])
+      TA('A Level topics', ['13 · Industrial practices', '14 · Business and commercial practices', '15 · Quantity production', '16 · Materials processing in industry', '17 · Quality systems', '18 · Digital technology'])
     ] },
-    { id: 'es', name: 'Spanish', groups: [
+    { id: 'es', tt: 'Spanish', name: 'Spanish', groups: [
       T('Reading and writing skills', ['Reading: multiple choice and gap-fill technique', 'Reading: matching and missing sentences', 'Writing: argumentative and discursive essays', 'Writing: descriptive writing', 'Writing: narrative writing', 'Grammar: present and imperfect subjunctive', 'Grammar: past tenses and conditional', 'Grammar: por/para, ser/estar, relative pronouns', 'Connectors and opinion phrases']),
       T('Topic areas (vocabulary and ideas)', ['Culture', 'Health and well-being', 'Education and future plans', 'Community and society', 'Our responsibility for the planet', 'Science and technology']),
       T('Literature (rename to your set texts)', ['Set text 1: plot and characters', 'Set text 1: themes and key quotes', 'Set text 1: passage analysis', 'Set text 2: plot and characters', 'Set text 2: themes and key quotes', 'Set text 2: essay planning'])
     ] },
-    { id: 'pt', name: 'Portuguese', groups: [
+    { id: 'pt', tt: 'Portuguese', name: 'Portuguese', groups: [
       T('Essay topics', ['Generation gap', 'The media', 'Employment and unemployment', 'Free-time activities', 'Social and economic development', 'Essay structure and connectors']),
       T('Language', ['Vocabulary by topic', 'Grammar: conjuntivo', 'Grammar: infinitivo pessoal and pronoun placement', 'Reading comprehension technique', 'Final task: using both passages']),
       T('Texts (rename to your set texts)', ['Text 1: plot, characters, themes', 'Text 1: key quotes and analysis', 'Text 2: plot, characters, themes', 'Text 2: key quotes and analysis', 'Text 3: plot, characters, themes', 'Text 3: key quotes and analysis'])
     ] },
-    { id: 'math', name: 'Mathematics', groups: [
+    { id: 'math', tt: 'Mathematics', name: 'Mathematics', groups: [
       T('Pure Mathematics 1', ['Quadratics', 'Functions', 'Coordinate geometry', 'Circular measure', 'Trigonometry', 'Series', 'Differentiation', 'Integration']),
-      T('Pure Mathematics 3', ['Algebra', 'Logarithmic and exponential functions', 'Trigonometry (further)', 'Differentiation (further)', 'Integration (further)', 'Numerical solution of equations', 'Vectors', 'Differential equations', 'Complex numbers']),
+      TA('Pure Mathematics 3', ['Algebra', 'Logarithmic and exponential functions', 'Trigonometry (further)', 'Differentiation (further)', 'Integration (further)', 'Numerical solution of equations', 'Vectors', 'Differential equations', 'Complex numbers']),
       T('Mechanics', ['Forces and equilibrium', 'Kinematics of motion in a straight line', 'Momentum', 'Newton’s laws of motion', 'Energy, work and power']),
       T('Probability and Statistics', ['Representation of data', 'Permutations and combinations', 'Probability', 'Discrete random variables', 'The normal distribution', 'Poisson distribution', 'Linear combinations of random variables', 'Continuous random variables', 'Sampling and estimation', 'Hypothesis tests'])
     ] },
-    { id: 'bio', name: 'Biology', groups: [
+    { id: 'bio', tt: 'Biology', name: 'Biology', groups: [
       T('AS Level', ['Cell structure', 'Biological molecules', 'Enzymes', 'Cell membranes and transport', 'The mitotic cell cycle', 'Nucleic acids and protein synthesis', 'Transport in plants', 'Transport in mammals', 'Gas exchange', 'Infectious diseases', 'Immunity']),
-      T('A Level', ['Energy and respiration', 'Photosynthesis', 'Homeostasis', 'Control and coordination', 'Inherited change', 'Selection and evolution', 'Classification, biodiversity and conservation', 'Genetic technology']),
+      TA('A Level', ['Energy and respiration', 'Photosynthesis', 'Homeostasis', 'Control and coordination', 'Inherited change', 'Selection and evolution', 'Classification, biodiversity and conservation', 'Genetic technology']),
       T('Practical skills', ['Planning, analysis and evaluation of experiments'])
     ] },
-    { id: 'chem', name: 'Chemistry', groups: [
+    { id: 'chem', tt: 'Chemistry', name: 'Chemistry', groups: [
       T('Physical chemistry', ['Atomic structure', 'Atoms, molecules and stoichiometry', 'Chemical bonding', 'States of matter', 'Chemical energetics', 'Electrochemistry', 'Equilibria', 'Reaction kinetics']),
       T('Inorganic chemistry', ['Periodicity', 'Group 2', 'Group 17', 'Nitrogen and sulfur', 'Transition elements']),
       T('Organic chemistry', ['Introduction to organic chemistry', 'Hydrocarbons', 'Halogen compounds', 'Hydroxy compounds', 'Carbonyl compounds', 'Carboxylic acids and derivatives', 'Nitrogen compounds', 'Polymerisation', 'Organic synthesis']),
       T('Analysis and skills', ['Analytical techniques', 'Planning, analysis and evaluation of experiments'])
     ] },
-    { id: 'phys', name: 'Physics', groups: [
+    { id: 'phys', tt: 'Physics', name: 'Physics', groups: [
       T('AS Level', ['Physical quantities and units', 'Kinematics', 'Dynamics', 'Forces, density and pressure', 'Work, energy and power', 'Deformation of solids', 'Waves', 'Superposition', 'Electricity', 'D.C. circuits', 'Particle physics']),
-      T('A Level', ['Motion in a circle', 'Gravitational fields', 'Temperature', 'Ideal gases', 'Thermodynamics', 'Oscillations', 'Electric fields', 'Capacitance', 'Magnetic fields', 'Alternating currents', 'Quantum physics', 'Nuclear physics', 'Medical physics', 'Astronomy and cosmology'])
+      TA('A Level', ['Motion in a circle', 'Gravitational fields', 'Temperature', 'Ideal gases', 'Thermodynamics', 'Oscillations', 'Electric fields', 'Capacitance', 'Magnetic fields', 'Alternating currents', 'Quantum physics', 'Nuclear physics', 'Medical physics', 'Astronomy and cosmology'])
     ] },
-    { id: 'bus', name: 'Business', groups: [
+    { id: 'bus', tt: 'Business', name: 'Business', groups: [
       T('AS Level', ['Enterprise', 'Business structure and size', 'Business objectives and stakeholders', 'External influences on business', 'Management and leadership', 'Motivation', 'Human resource management', 'Market research', 'The marketing mix', 'Operations and production methods', 'Lean production and quality', 'Costs, revenue and break-even', 'Budgets and cash flow', 'Final accounts and ratios']),
-      T('A Level', ['Corporate objectives and strategy', 'Strategic analysis and choices', 'Growth and change', 'Globalisation and multinationals', 'Managing change', 'Investment appraisal', 'Financial strategy', 'Marketing, operations and HR strategy'])
+      TA('A Level', ['Corporate objectives and strategy', 'Strategic analysis and choices', 'Growth and change', 'Globalisation and multinationals', 'Managing change', 'Investment appraisal', 'Financial strategy', 'Marketing, operations and HR strategy'])
     ] },
     { id: 'econ', name: 'Economics', groups: [
       T('AS Level', ['Basic economic ideas and resource allocation', 'Demand and supply', 'Elasticities', 'Market failure', 'Government microeconomic intervention', 'The macroeconomy: AD and AS', 'Inflation and unemployment', 'Government macroeconomic policy', 'International trade and exchange rates']),
-      T('A Level', ['Costs, revenue and profits', 'Market structures', 'The labour market', 'Inequality and poverty', 'Economic growth and development', 'Balance of payments', 'Fiscal, monetary and supply-side policy', 'Globalisation and trade policy'])
+      TA('A Level', ['Costs, revenue and profits', 'Market structures', 'The labour market', 'Inequality and poverty', 'Economic growth and development', 'Balance of payments', 'Fiscal, monetary and supply-side policy', 'Globalisation and trade policy'])
     ] },
-    { id: 'cs', name: 'Computer Science', groups: [
+    { id: 'cs', tt: 'Computer Science', name: 'Computer Science', groups: [
       T('AS Level', ['Information representation', 'Communication and networks', 'Hardware', 'Processor fundamentals', 'System software', 'Security, privacy and data integrity', 'Ethics and ownership', 'Databases', 'Algorithm design and problem solving', 'Data types and structures', 'Programming', 'Software development']),
-      T('A Level', ['Data representation (further)', 'Internet technologies', 'Hardware and virtual machines', 'Security (further)', 'Artificial intelligence', 'Computational thinking', 'Further programming'])
+      TA('A Level', ['Data representation (further)', 'Internet technologies', 'Hardware and virtual machines', 'Security (further)', 'Artificial intelligence', 'Computational thinking', 'Further programming'])
     ] },
     { id: 'psy', name: 'Psychology', groups: [
       T('Core', ['Biological approach', 'Cognitive approach', 'Learning approach', 'Social approach', 'Research methods', 'Ethics in research', 'Data analysis and statistics', 'Debates and perspectives']),
       T('Specialist options (keep your own)', ['Abnormal psychology', 'Health psychology', 'Organisational psychology', 'Consumer psychology', 'Psychology and education'])
-    ] }
+    ] },
+    { id: 'geo', tt: 'Geography', name: 'Geography', groups: [
+      T('Physical geography', ['Hydrology and fluvial geomorphology', 'Atmosphere and weather', 'Rocks and weathering']),
+      T('Human geography', ['Population', 'Migration', 'Settlement dynamics']),
+      TA('A Level topics', ['Tropical environments', 'Coastal environments', 'Hazardous environments', 'Hot arid and semi-arid environments', 'Production, location and change', 'Environmental management', 'Global interdependence', 'Economic transition'])
+    ] },
+    { id: 'hist', tt: 'History', name: 'History', groups: [] },
+    { id: 'lit', tt: 'English Literature', name: 'English Literature', groups: [] },
+    { id: 'gp', tt: 'Global Perspectives', name: 'Global Perspectives', groups: [] },
+    { id: 'art', tt: 'Art & Design', name: 'Art and Design', groups: [] }
   ];
   root.SUBJECT_LIBRARY = L;
+  /* Park International School G11+12 trial exam timetable, January 2027: [subject, level, paper, day, start, end] */
+  var D = { 11: '2027-01-11', 12: '2027-01-12', 13: '2027-01-13', 14: '2027-01-14', 15: '2027-01-15', 18: '2027-01-18', 19: '2027-01-19', 20: '2027-01-20', 21: '2027-01-21', 22: '2027-01-22' };
+  var TT = [
+    ['History', 'AS', 'Paper 2', 11, '08:45', '10:30'], ['History', 'AL', 'Paper 4', 11, '08:45', '10:30'], ['Physics', 'AS', 'Lab practice, Group A', 11, '08:30', '10:30'], ['Physics', 'AS', 'Lab practice, Group B', 11, '11:00', '13:00'], ['Physics', 'AL', 'Paper 4', 11, '08:45', '10:45'],
+    ['History', 'AS', 'Paper 1', 11, '14:00', '15:15'], ['History', 'AL', 'Paper 3', 11, '14:00', '15:15'], ['Physics', 'AS', 'Paper 2', 11, '14:00', '15:15'], ['Physics', 'AL', 'Paper 5', 11, '14:00', '15:15'],
+    ['English Literature', 'AL', 'Paper 3', 12, '08:45', '10:45'], ['Mathematics', 'AS', 'Paper 1', 12, '08:45', '10:35'],
+    ['Mathematics', 'AS', 'Paper 4', 12, '14:00', '15:15'], ['Mathematics', 'AS', 'Paper 5', 12, '14:00', '15:15'], ['Mathematics', 'AL', 'Paper 5', 12, '14:00', '15:15'],
+    ['Design & Technology', 'AS', 'Paper 1', 13, '08:45', '11:00'], ['Mathematics', 'AL', 'Paper 3', 13, '08:45', '10:35'],
+    ['Chemistry', 'AS', 'Paper 2', 13, '14:00', '15:15'], ['Portuguese', 'AL', 'Paper 3', 13, '14:00', '15:30'], ['Portuguese', 'AS', 'Paper 3', 13, '14:00', '15:30'],
+    ['Biology', 'AL', 'Paper 4', 14, '08:45', '10:45'], ['Portuguese', 'AL', 'Paper 4', 14, '08:45', '10:25'], ['Physics', 'AS', 'Practical Exam 3', 14, '08:45', '10:45'],
+    ['Biology', 'AL', 'Paper 5', 14, '14:00', '15:15'], ['Geography', 'AL', 'Paper 3', 14, '14:00', '15:30'], ['Physics', 'AS', 'Paper 1', 14, '14:00', '15:15'],
+    ['Biology', 'AS', 'Paper 2', 15, '08:45', '10:00'], ['Business', 'AS', 'Paper 2', 15, '08:45', '10:15'], ['Business', 'AL', 'Paper 4', 15, '08:45', '10:00'],
+    ['English Literature', 'AS', 'Papers 1 and 2 combined', 15, '14:00', '16:00'],
+    ['Chemistry', 'AS', 'Lab practice, Group A', 18, '08:30', '10:30'], ['Chemistry', 'AS', 'Lab practice, Group B', 18, '11:00', '13:00'], ['Chemistry', 'AL', 'Paper 4', 18, '08:45', '10:45'], ['Design & Technology', 'AL', 'Paper 3', 18, '08:45', '11:15'], ['Geography', 'AS', 'Paper 1', 18, '08:45', '10:15'],
+    ['Chemistry', 'AL', 'Paper 5', 18, '14:00', '15:15'], ['Geography', 'AS', 'Paper 2', 18, '14:00', '14:45'], ['Geography', 'AL', 'Paper 4', 18, '14:00', '14:45'],
+    ['Chemistry', 'AS', 'Practical Exam 3', 19, '08:45', '10:00'], ['Global Perspectives', 'AS', 'Paper 1', 19, '08:45', '10:15'], ['Spanish', 'AL', 'Paper 3', 19, '08:45', '10:45'], ['Chemistry', 'AS', 'Paper 1', 19, '14:00', '15:15'],
+    ['Computer Science', 'AS', 'Paper 1', 20, '08:45', '10:15'], ['Spanish', 'AL', 'Paper 2', 20, '08:45', '10:45'],
+    ['Biology', 'AS', 'Paper 1', 20, '14:00', '15:15'], ['Business', 'AS', 'Paper 1', 20, '14:00', '15:15'], ['Business', 'AL', 'Paper 3', 20, '14:00', '15:10'],
+    ['Biology', 'AS', 'Lab practice (Paper 3)', 21, '09:00', '11:00'], ['Portuguese', 'AL', 'Paper 2', 21, '08:45', '10:30'], ['Portuguese', 'AS', 'Paper 2', 21, '08:45', '10:30'], ['Spanish', 'AL', 'Paper 1', 21, '14:00', '15:30'],
+    ['Art & Design', 'AS', 'Paper 1', 22, '08:45', '11:00'], ['Biology', 'AS', 'Practical Exam 3', 22, '08:45', '10:45']
+  ].map(function (r) { return { subj: r[0], lvl: r[1], paper: r[2], day: D[r[3]], start: r[4], end: r[5] }; });
+  root.EXAM_TT = TT;
 })(typeof window !== 'undefined' ? window : this);
 
 </script>
@@ -805,7 +850,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
   'use strict';
   var PK = window.PlanKit, LIB = window.SUBJECT_LIBRARY;
   window.__noCloud = true; // friends' plans stay in their own browser
-  var CFGKEY = 'mock-planner-friend-cfg-v1', DRAFT = 'mock-planner-builder-draft-v1', STATEKEY = 'mock-planner-friend-v1';
+  var CFGKEY = 'mock-planner-friend-cfg-v1', DRAFT = 'mock-planner-builder-draft-v2', STATEKEY = 'mock-planner-friend-v1';
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function todayStr() { return window.__TODAY || PK.iso(new Date()); }
@@ -829,12 +874,29 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
   var saveT;
   function draft() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem(DRAFT, JSON.stringify(W)); } catch (e) {} }, 300); }
 
-  var STEPS = ['Start', 'You', 'Subjects', 'Topics', 'Exams', 'Plans', 'Create'];
+  var STEPS = ['Start', 'You', 'Exams', 'Topics', 'Plans', 'Create'];
 
   /* ------------------------------------------------ helpers on subjects */
+  var TT = window.EXAM_TT || [];
+  function libOf(id) { return LIB.filter(function (x) { return x.id === id; })[0]; }
+  function ttFor(s) { return s.tt ? TT.map(function (e, i) { e.i = i; return e; }).filter(function (e) { return e.subj === s.tt; }) : []; }
+  function fmtT(e) { return e.paper + ' · ' + fmt(e.day) + ' ' + e.start + '–' + e.end; }
+  function minsOf(a, b) { return Math.max(30, PK.toMin(b) - PK.toMin(a)); }
+  function buildGroups(id, lvl, old) {
+    var l = libOf(id), prev = {};
+    (old || []).forEach(function (g) { g.items.forEach(function (it) { prev[it.t] = it.r; }); });
+    if (!l || !l.groups.length) return [{ title: 'Topics', items: [], editing: true }];
+    return l.groups.filter(function (g) { return !(lvl === 'AS' && g.A); }).map(function (g) { return { title: g.title, items: g.items.map(function (t) { return { t: t, r: prev[t] == null ? 0 : prev[t] }; }) }; });
+  }
+  function defaultTicks(s) {
+    s.exams = s.exams.filter(function (e) { return e.manual; });
+    ttFor(s).filter(function (e) { return e.lvl === s.lvl && !/Group/.test(e.paper); }).forEach(function (e) { s.exams.push({ title: (e.lvl === 'AS' ? 'AS ' : 'A Level ') + e.paper, day: e.day, start: e.start, dur: minsOf(e.start, e.end), tt: e.i }); });
+  }
   function addLibSubject(id) {
-    var l = LIB.filter(function (x) { return x.id === id; })[0]; if (!l) return;
-    W.subjects.push({ id: id, name: l.name, groups: l.groups.map(function (g) { return { title: g.title, items: g.items.map(function (t) { return { t: t, r: 0 }; }) }; }), exams: [{ title: 'Paper 1', day: '', start: '09:00', dur: 90 }, { title: 'Paper 2', day: '', start: '09:00', dur: 90 }] });
+    var l = libOf(id); if (!l) return;
+    var s = { id: id, tt: l.tt || '', name: l.name, lvl: 'AL', groups: [], exams: [] };
+    var has = ttFor(s); if (has.length && !has.some(function (e) { return e.lvl === 'AL'; })) s.lvl = 'AS';
+    s.groups = buildGroups(id, s.lvl); defaultTicks(s); W.subjects.push(s);
   }
   function hasSubject(id) { return W.subjects.some(function (s) { return s.id === id; }); }
   function dayList(a, b) { var out = [], d = a; while (d <= b && out.length < 400) { out.push(d); d = PK.addDays(d, 1); } return out; }
@@ -952,16 +1014,6 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
         return '<div class="wz-row"><input type="date" aria-label="Off from" data-w-list="off" data-i="' + i + '" data-f="from" value="' + esc(r.from) + '"><span>to</span><input type="date" aria-label="Off until" data-w-list="off" data-i="' + i + '" data-f="to" value="' + esc(r.to) + '"><input aria-label="Name" placeholder="What is it?" data-w-list="off" data-i="' + i + '" data-f="title" value="' + esc(r.title || '') + '"><button class="ibtn" data-w="del" data-l="off" data-i="' + i + '" aria-label="Remove">×</button></div>';
       }).join('') + '<button class="btn sm" data-w="add" data-l="off">+ Add days off</button></div>' + nav();
   }
-  function vSubjects() {
-    var cards = LIB.map(function (l) {
-      var on = hasSubject(l.id);
-      return '<button class="wz-sub' + (on ? ' on' : '') + '" data-w="toggleSub" data-id="' + l.id + '" aria-pressed="' + on + '"><b>' + esc(l.name) + '</b><small>' + l.groups.reduce(function (a, g) { return a + g.items.length; }, 0) + ' topics</small></button>';
-    }).join('');
-    var custom = W.subjects.filter(function (s) { return !s.id; });
-    return '<h2>What do you study?</h2><p class="wz-lead">Tap every subject you have mocks in. The topic lists follow the Cambridge A Level headings. You can edit them in the next step.</p><div class="wz-subs">' + cards + '</div>' +
-      '<div class="fld" style="margin-top:14px"><label for="w-cs">Not in the list? Add your own subject</label><div class="wz-row"><input id="w-cs" placeholder="e.g. History"><button class="btn sm" data-w="addCustom">Add</button></div></div>' +
-      (custom.length ? '<div class="chips2">' + custom.map(function (s) { var i = W.subjects.indexOf(s); return '<span class="chip2">' + esc(s.name) + ' <button class="ibtn" data-w="delSub" data-i="' + i + '" aria-label="Remove">×</button></span>'; }).join('') + '</div>' : '') + nav();
-  }
   function ratingBtns(si, gi, ii, r) {
     return '<div class="seg" role="group" aria-label="How well do you know it?">' + [[2, 'Know it'], [1, 'Shaky'], [0, 'Don’t know']].map(function (o) {
       return '<button data-w="rate" data-s="' + si + '" data-g="' + gi + '" data-i="' + ii + '" data-r="' + o[0] + '" aria-pressed="' + (r === o[0]) + '" class="r' + o[0] + '">' + o[1] + '</button>';
@@ -980,12 +1032,26 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
       }).join('') + nav();
   }
   function vExams() {
-    return '<h2>Your exams</h2><p class="wz-lead">Add the date and time of each paper you sit. Leave the date empty for a paper you don’t have. Rename papers to match your timetable.</p>' +
-      W.subjects.map(function (s, si) {
-        return '<section class="wz-subj"><h3>' + esc(s.name) + '</h3>' + s.exams.map(function (e, ei) {
-          return '<div class="wz-row wrap4"><input aria-label="Paper name" data-w-ex data-s="' + si + '" data-e="' + ei + '" data-f="title" value="' + esc(e.title) + '"><input type="date" aria-label="Date" data-w-ex data-s="' + si + '" data-e="' + ei + '" data-f="day" value="' + esc(e.day) + '"><input type="time" aria-label="Start time" data-w-ex data-s="' + si + '" data-e="' + ei + '" data-f="start" value="' + esc(e.start) + '"><input type="number" min="15" max="300" step="5" aria-label="Length in minutes" data-w-ex data-s="' + si + '" data-e="' + ei + '" data-f="dur" value="' + esc(e.dur) + '"><button class="ibtn" data-w="delExam" data-s="' + si + '" data-e="' + ei + '" aria-label="Remove paper">×</button></div>';
-        }).join('') + '<button class="btn sm" data-w="addExam" data-s="' + si + '">+ Add paper</button></section>';
-      }).join('') + '<p class="note-sm">Columns: name, date, start time, length in minutes.</p>' + nav();
+    var inTT = {}; TT.forEach(function (e) { inTT[e.subj] = 1; });
+    var cards = LIB.filter(function (l) { return l.tt && inTT[l.tt]; }), others = LIB.filter(function (l) { return !(l.tt && inTT[l.tt]); });
+    function chip(l) { var on = hasSubject(l.id); return '<button class="wz-sub' + (on ? ' on' : '') + '" data-w="toggleSub" data-id="' + l.id + '" aria-pressed="' + on + '"><b>' + esc(l.name) + '</b></button>'; }
+    var custom = W.subjects.filter(function (s) { return !s.id; });
+    var h = '<h2>Which exams do you have?</h2><p class="wz-lead">Tap every subject you sit. Then choose AS or A Level and tick your papers. Dates and times come from the Park International School trial timetable, January 2027. At another school? Use “Add a paper” and type yours.</p><div class="wz-subs">' + cards.map(chip).join('') + '</div>' +
+      '<details class="wz-more"' + (others.some(function (l) { return hasSubject(l.id); }) || custom.length ? ' open' : '') + '><summary>Subject not in the timetable?</summary><div class="wz-subs" style="margin-top:8px">' + others.map(chip).join('') + '</div><div class="fld" style="margin-top:10px"><label for="w-cs">Or add your own subject</label><div class="wz-row"><input id="w-cs" placeholder="e.g. Music"><button class="btn sm" data-w="addCustom">Add</button></div></div></details>';
+    h += W.subjects.map(function (s, si) {
+      var tt = ttFor(s), shown = tt.filter(function (e) { return e.lvl === s.lvl; });
+      var seg = s.tt ? '<div class="seg" role="group" aria-label="Level">' + [['AS', 'AS'], ['AL', 'A Level']].map(function (o) { return '<button data-w="lvl" data-s="' + si + '" data-l="' + o[0] + '" aria-pressed="' + (s.lvl === o[0]) + '" class="lv">' + o[1] + '</button>'; }).join('') + '</div>' : '';
+      var papers = shown.map(function (e) {
+        var on = s.exams.some(function (x) { return x.tt === e.i; });
+        return '<button class="wz-paper" data-w="paper" data-s="' + si + '" data-t="' + e.i + '" aria-pressed="' + on + '"><span class="bx" aria-hidden="true"></span><span>' + esc(e.paper) + '<small>' + esc(fmt(e.day)) + ' · ' + e.start + '–' + e.end + '</small></span></button>';
+      }).join('');
+      var manual = s.exams.map(function (e, ei) { return e.manual ? '<div class="wz-row wrap4"><input aria-label="Paper name" data-w-ex data-s="' + si + '" data-e="' + ei + '" data-f="title" value="' + esc(e.title) + '"><input type="date" aria-label="Date" data-w-ex data-s="' + si + '" data-e="' + ei + '" data-f="day" value="' + esc(e.day) + '"><input type="time" aria-label="Start time" data-w-ex data-s="' + si + '" data-e="' + ei + '" data-f="start" value="' + esc(e.start) + '"><input type="number" min="15" max="300" step="5" aria-label="Length in minutes" data-w-ex data-s="' + si + '" data-e="' + ei + '" data-f="dur" value="' + esc(e.dur) + '"><button class="ibtn" data-w="delExam" data-s="' + si + '" data-e="' + ei + '" aria-label="Remove paper">×</button></div>' : ''; }).join('');
+      return '<section class="wz-subj"><h3>' + esc(s.name) + '<button class="btn sm" data-w="delSub" data-i="' + si + '">Remove</button></h3>' + seg +
+        (s.tt ? (shown.length ? '<div class="wz-papers">' + papers + '</div>' : '<p class="note-sm">No ' + (s.lvl === 'AS' ? 'AS' : 'A Level') + ' papers for ' + esc(s.name) + ' in the timetable.</p>') : '') +
+        (manual ? '<div style="margin-top:8px">' + manual + '</div><p class="note-sm">Columns: name, date, start time, length in minutes.</p>' : '') +
+        '<button class="btn sm" data-w="addExam" data-s="' + si + '" style="margin-top:8px">+ Add a paper</button></section>';
+    }).join('');
+    return h + nav();
   }
   function vPlans() {
     return '<h2>Anything fixed in your calendar?</h2><p class="wz-lead">Matches, parties, lessons, trips. The plan works around them. Skip this if there is nothing.</p>' +
@@ -1008,7 +1074,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
       '<div class="wz-nav"><button class="btn" data-w="back">Back</button><button class="btn pri" data-w="create">Create my planner</button></div>';
   }
   function render() {
-    var v = [vStart, vYou, vSubjects, vTopics, vExams, vPlans, vCreate][W.step]();
+    var v = [vStart, vYou, vExams, vTopics, vPlans, vCreate][W.step]();
     $('#wiz').innerHTML = '<div class="wz-hero"><div class="wrap"><div class="kicker">Planner builder</div><h1>Mock planner</h1><div class="wz-by">Created by Felix</div></div></div><div class="wrap"><div class="wz-card">' + bar() + v + '</div></div>';
     window.scrollTo(0, 0);
   }
@@ -1016,15 +1082,15 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
   /* ------------------------------------------------ interactions */
   function validate() {
     if (W.step === 1) { if (!(W.name || '').trim()) return 'Type your name. Friends use it to find you.'; if (!W.start) return 'Pick the first day of your plan.'; }
-    if (W.step === 2) { if (!W.subjects.length) return 'Pick at least one subject.'; }
-    if (W.step === 3) { for (var i = 0; i < W.subjects.length; i++) { var n = 0; W.subjects[i].groups.forEach(function (g) { n += g.items.length; }); if (!n) return W.subjects[i].name + ' has no topics. Use Edit list to add some.'; } }
-    if (W.step === 4) {
+    if (W.step === 2) {
+      if (!W.subjects.length) return 'Pick at least one subject.';
       for (var j = 0; j < W.subjects.length; j++) {
         var s = W.subjects[j], dated = s.exams.filter(function (e) { return e.day; });
-        if (!dated.length) return s.name + ' needs at least one exam date.';
-        for (var k = 0; k < dated.length; k++) if (dated[k].day < PK.addDays(W.start, 2)) return s.name + ': an exam is before your plan starts or less than 2 days after it.';
+        if (!dated.length) return s.name + ': tick at least one paper, or add one.';
+        for (var k = 0; k < dated.length; k++) if (dated[k].day < PK.addDays(W.start, 2)) return s.name + ': an exam is before your plan starts or less than 2 days after it. Change the first day of your plan.';
       }
     }
+    if (W.step === 3) { for (var i = 0; i < W.subjects.length; i++) { var n = 0; W.subjects[i].groups.forEach(function (g) { n += g.items.length; }); if (!n) return W.subjects[i].name + ' has no topics. Press Edit list and type them, one per line.'; } }
     return '';
   }
   function go(d) {
@@ -1037,14 +1103,17 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     if (a === 'next') return go(1);
     if (a === 'back') return go(-1);
     if (a === 'toggleSub') { if (hasSubject(el.dataset.id)) W.subjects = W.subjects.filter(function (x) { return x.id !== el.dataset.id; }); else addLibSubject(el.dataset.id); draft(); return render(); }
-    if (a === 'addCustom') { var v = $('#w-cs').value.trim(); if (v) { W.subjects.push({ id: '', name: v, groups: [{ title: 'Topics', items: [] }], exams: [{ title: 'Paper 1', day: '', start: '09:00', dur: 90 }] }); W.subjects[W.subjects.length - 1].groups[0].editing = true; draft(); render(); } return; }
+    if (a === 'addCustom') { var v = $('#w-cs').value.trim(); if (v) { W.subjects.push({ id: '', tt: '', name: v, lvl: 'AL', groups: [{ title: 'Topics', items: [], editing: true }], exams: [{ title: 'Paper 1', day: '', start: '09:00', dur: 90, manual: true }] }); draft(); render(); } return; }
+    if (a === 'lvl') { var sb = W.subjects[s]; if (sb.lvl !== el.dataset.l) { sb.lvl = el.dataset.l; sb.groups = buildGroups(sb.id, sb.lvl, sb.groups); defaultTicks(sb); draft(); y = window.scrollY; render(); window.scrollTo(0, y); } return; }
+    if (a === 'paper') { var sp = W.subjects[s], ti = +el.dataset.t, ix = -1; sp.exams.forEach(function (x, n) { if (x.tt === ti) ix = n; }); if (ix >= 0) sp.exams.splice(ix, 1); else { var e0 = TT[ti]; sp.exams.push({ title: (e0.lvl === 'AS' ? 'AS ' : 'A Level ') + e0.paper, day: e0.day, start: e0.start, dur: minsOf(e0.start, e0.end), tt: ti }); } draft(); y = window.scrollY; render(); window.scrollTo(0, y); return; }
     if (a === 'delSub') { W.subjects.splice(i, 1); draft(); return render(); }
+    var y;
     if (a === 'rate') { W.subjects[s].groups[g].items[i].r = +el.dataset.r; draft(); var y = window.scrollY; render(); window.scrollTo(0, y); return; }
     if (a === 'all') { W.subjects[s].groups[g].items.forEach(function (it) { it.r = +el.dataset.r; }); draft(); y = window.scrollY; render(); window.scrollTo(0, y); return; }
     if (a === 'editlist') { var gr = W.subjects[s].groups[g]; gr.editing = !gr.editing; draft(); y = window.scrollY; render(); window.scrollTo(0, y); return; }
     if (a === 'add') { var l = el.dataset.l; if (l === 'school') W.school.push({ from: '', to: '' }); else if (l === 'off') W.off.push({ from: '', to: '', title: '' }); else W.events.push({ title: '', day: '', start: '18:00', dur: 60 }); draft(); return render(); }
     if (a === 'del') { W[el.dataset.l].splice(i, 1); draft(); return render(); }
-    if (a === 'addExam') { W.subjects[s].exams.push({ title: 'Paper ' + (W.subjects[s].exams.length + 1), day: '', start: '09:00', dur: 90 }); draft(); return render(); }
+    if (a === 'addExam') { W.subjects[s].exams.push({ title: 'Paper ' + (W.subjects[s].exams.length + 1), day: '', start: '09:00', dur: 90, manual: true }); draft(); return render(); }
     if (a === 'delExam') { W.subjects[s].exams.splice(+el.dataset.e, 1); draft(); return render(); }
     if (a === 'create') {
       var R = review(); if (!R) return;
