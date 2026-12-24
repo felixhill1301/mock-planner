@@ -819,7 +819,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     { id: 'pt', tt: 'Portuguese', name: 'Portuguese', groups: [
       T('Essay topics', ['Generation gap', 'The media', 'Employment and unemployment', 'Free-time activities', 'Social and economic development', 'Essay structure and connectors']),
       T('Language', ['Vocabulary by topic', 'Grammar: conjuntivo', 'Grammar: infinitivo pessoal and pronoun placement', 'Reading comprehension technique', 'Final task: using both passages']),
-      T('Paper 4 texts (mock: O Meu Pé de Laranja Lima and A Rainha Ginga)', ['O Meu Pé de Laranja Lima: plot, characters, themes', 'O Meu Pé de Laranja Lima: key quotes and analysis', 'A Rainha Ginga: plot, characters, themes', 'A Rainha Ginga: key quotes and analysis', 'Paper 4 technique: 500–600 words, passage commentary or essay'])
+      T('Paper 4 texts (mock: O Meu Pé de Laranja Lima and Luanda, Lisboa, Paraíso)', ['O Meu Pé de Laranja Lima: plot, characters, themes', 'O Meu Pé de Laranja Lima: key quotes and analysis', 'Luanda, Lisboa, Paraíso: plot, characters, themes', 'Luanda, Lisboa, Paraíso: key quotes and analysis', 'Paper 4 technique: 500–600 words, passage commentary or essay'])
     ] },
     { id: 'math', tt: 'Mathematics', name: 'Mathematics', groups: [
       T('Pure Mathematics 1', ['Quadratics', 'Functions', 'Coordinate geometry', 'Circular measure', 'Trigonometry', 'Series', 'Differentiation', 'Integration']),
@@ -1236,7 +1236,7 @@ window.__startPlanner = function () {
   var timer = null, audioCtx = null, cloudDoc = null, cloudT = null, saveT = null;
 
   function seed() {
-    return { v: 1, blocks: P.buildPlan(), events: P.seedEvents(), exams: JSON.parse(JSON.stringify(P.EXAMS)), topics: P.initialTopics ? P.initialTopics() : {}, sessions: [], updatedAt: 1, seq: 1, groupKeys: P.GROUPS.map(function (g) { return g.key; }) };
+    return { v: 1, blocks: P.buildPlan(), events: P.seedEvents(), exams: JSON.parse(JSON.stringify(P.EXAMS)), topics: P.initialTopics ? P.initialTopics() : {}, sessions: [], updatedAt: 1, seq: 1, planVer: P.cfg.planVer || '', groupKeys: P.GROUPS.map(function (g) { return g.key; }) };
   }
   function loadLocal() {
     try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); if (o && o.blocks && o.exams) return o; } } catch (e) {}
@@ -2154,7 +2154,9 @@ window.__startPlanner = function () {
     if (!S.sessions) S.sessions = []; if (!S.topics) S.topics = {}; if (!S.rate) S.rate = {}; if (!S.friends) S.friends = {};
     var allKeys = P.GROUPS.map(function (g) { return g.key; });
     if (!S.groupKeys) S.groupKeys = allKeys.filter(function (k) { return (P.cfg.added || []).indexOf(k) < 0; });
-    if (allKeys.some(function (k) { return S.groupKeys.indexOf(k) < 0; })) {
+    var verChanged = !!P.cfg.planVer && S.planVer !== P.cfg.planVer;
+    if (verChanged || allKeys.some(function (k) { return S.groupKeys.indexOf(k) < 0; })) {
+      S.planVer = P.cfg.planVer || '';
       var ep = P.cfg.examPatch || {};
       (S.exams || []).forEach(function (e) { var pch = ep[e.id]; if (pch) Object.keys(pch).forEach(function (k) { e[k] = pch[k]; }); });
       replan(); S.groupKeys = allKeys; save(); window.__newTopics = true;
