@@ -460,16 +460,16 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
       var slotsCfg = cfg.slots, LATEST = toMin(cfg.latest || '22:00');
       var weights = {}; KEYS.forEach(function (k) { weights[k] = SUBJ[k].weight; });
 
-      var items = [], remMin = {}, remKind = {}, byExam = {}, learned = [], paceUse = {};
+      var items = [], remMin = {}, remKind = {}, byExam = {}, learned = [], paceUse = {}, dayAllowed = null;
       GROUPS.forEach(function (g, gi) {
         g.items.forEach(function (it) {
-          var opt = it.f.indexOf('o') >= 0, ff = it.f.replace('o', '');
+          var opt = it.f.indexOf('o') >= 0, voc = it.f.indexOf('v') >= 0, ff = it.f.replace('o', '').replace('v', '');
           var kind = ff === 'p' ? 'practice' : ff === 'px' ? 'paper' : ff === 'x' ? 'drill' : 'learn';
           var ex = EX[g.exam]; if (!ex) return;
           if (opts.from && ex.day <= opts.from) return;
           if (SKIP[it.id]) return;
           var rr = RT[it.id] != null ? RT[it.id] : it.r, d0 = opts.from || START;
-          var rec = { it: it, kind: kind, g: g, gi: gi, exam: ex, subj: g.subj, m: it.m, done: false, opt: opt };
+          var rec = { it: it, kind: kind, g: g, gi: gi, exam: ex, subj: g.subj, m: it.m, done: false, opt: opt, vocab: voc };
           if (kind === 'learn' || kind === 'drill') {
             if (rr === 2) { learned.push({ it: it, subj: g.subj, due: addDays(d0, opts.from ? 2 : 4), step: 1, last: null, known: true }); return; }
             if (opts.from && STUDIED[it.id] && rr >= 1) { learned.push({ it: it, subj: g.subj, due: addDays(d0, 1), step: 1, last: null }); return; }
@@ -478,7 +478,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
           items.push(rec);
           (byExam[ex.id] = byExam[ex.id] || []).push(rec);
           remMin[ex.id] = (remMin[ex.id] || 0) + rec.m;
-          var k = ex.id + ':' + (opt ? 'opt' : kind === 'drill' ? 'learn' : kind);
+          var k = ex.id + ':' + (opt ? 'opt' : voc ? 'vocab' : kind === 'drill' ? 'learn' : kind);
           remKind[k] = (remKind[k] || 0) + 1;
         });
       });
@@ -493,11 +493,22 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
         if (rec.kind === 'practice') return learnDone(rec.exam);
         return learnDone(rec.exam) && rk(rec.exam.id, 'practice') === 0;
       }
+      function paceOk(r, out, day) {
+        var pc = cfg.pace && cfg.pace[r.g.key];
+        if (!pc) return true;
+        return (paceUse[day + '|' + r.g.key] || 0) + out.filter(function (o) { return o.g.key === r.g.key; }).length < pc;
+      }
       // items of exam e that can go in a block now, in order, fitting cap
       function pick(e, day, cap, paperCap, slotKind, restrictLearn) {
         var list = (byExam[e.id] || []).filter(function (r) { return !r.done; });
         if (!list.length || diffDays(day, e.day) < 2) return [];
         var out = [], left = cap;
+        if (slotKind === 'vocab') {
+          list.forEach(function (r) { if (r.vocab && r.m <= left && paceOk(r, out, day)) { out.push(r); left -= r.m; } });
+          return out;
+        }
+        list = list.filter(function (r) { return !r.vocab; });
+        if (!list.length) return [];
         var learnLeft = rk(e.id, 'learn') > 0;
         var cands = list.filter(function (r) { return phaseOk(r); });
         var core = cands.filter(function (r) { return !r.opt; });
@@ -509,8 +520,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
         var skipped = 0;
         for (var i = 0; i < cands.length && skipped < 4; i++) {
           var r = cands[i], lim = r.kind === 'paper' ? paperCap : left;
-          var pc = cfg.pace && cfg.pace[r.g.key];
-          if (pc && (paceUse[day + '|' + r.g.key] || 0) + out.filter(function (o) { return o.g.key === r.g.key; }).length >= pc) continue;
+          if (!paceOk(r, out, day)) continue;
           if (r.m <= lim) {
             if (r.kind === 'paper') { if (!out.length) { out.push(r); left = 0; } break; }
             out.push(r); left -= r.m;
@@ -527,6 +537,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
           var ex = L.it._ex || (L.it._ex = EX[GROUP[L.it.g].exam]);
           if (ex.day < day) return false;
           if (onlyExam && ex.id !== onlyExam) return false;
+          if (dayAllowed && !onlyExam && !dayAllowed[L.subj]) return false;
           return true;
         });
         if (!cands.length) return null;
@@ -565,7 +576,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
           if (itemIds.some(function (id) { return ITEM[id] && ITEM[id].w; })) {
             var hs = uniq(itemIds.map(function (id) {
               var it = ITEM[id]; if (!it) return '';
-              return it.w || howFor(it.f.replace('o', '') === 'x' ? 'drill' : 'learn', subj);
+              return it.w || howFor(it.f.indexOf('x') >= 0 ? 'drill' : 'learn', subj);
             })).filter(Boolean);
             b.how = hs.join('\n\n');
           }
@@ -604,13 +615,34 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
         function nextBusy(t) { var nb = 24 * 60; busy.forEach(function (b) { if (b[0] > t && b[0] < nb) nb = b[0]; }); return nb; }
         function inBusy(t) { return busy.some(function (b) { return t >= b[0] && t < b[1]; }); }
 
+        dayAllowed = null;
+        var dayUsed = 0;
+        (opts.keep || []).forEach(function (b) { if (b.day === day && b.kind !== 'custom') dayUsed += b.dur; });
+        if (cfg.maxSubj) {
+          var forced = {}, nForced = 0;
+          examsToday.concat(examsTomorrow).forEach(function (e) { forced[e.subj] = 1; });
+          (opts.keep || []).forEach(function (b) { if (b.day === day && b.kind !== 'custom' && SUBJ[b.subj] && b.subj !== 'mix' && b.subj !== 'life') forced[b.subj] = 1; });
+          KEYS.forEach(function (k) { if (forced[k]) nForced++; });
+          var rank = KEYS.filter(function (k) { return !forced[k]; }).map(function (k) {
+            var best = 0;
+            var aggRem = 0, lastD = day;
+            subjExams[k].forEach(function (e) { if (diffDays(day, e.day) < 2) return; var r0 = (remMin[e.id] || 0) / daysLeft(day, e); if (r0 > best) best = r0; aggRem += remMin[e.id] || 0; if (e.day > lastD) lastD = e.day; });
+            if (cfg.rankAgg) { var r1 = aggRem / Math.max(1, diffDays(day, lastD) - 1) * cfg.rankAgg; if (r1 > best) best = r1; }
+            var dueRecall = learned.some(function (L) { return L.subj === k && L.due <= day; }) ? 15 : 0;
+            var deficit = share[k] * (usedAll + 60) - used[k];
+            return { k: k, sc: deficit * (cfg.deficitW == null ? 0.5 : cfg.deficitW) + best * (cfg.rateW == null ? 2 : cfg.rateW) + dueRecall };
+          }).sort(function (a, b) { return b.sc - a.sc; });
+          dayAllowed = forced;
+          var maxS = (cfg.maxSubjLate && day >= cfg.maxSubjLate[0]) ? cfg.maxSubjLate[1] : cfg.maxSubj;
+          for (var ri = 0; ri < rank.length && nForced < maxS; ri++) { dayAllowed[rank[ri].k] = 1; nForced++; }
+        }
         var prevSubj = null, usedSubjCount = {};
         slots.forEach(function (slot) {
           var min = slot.min || 25, placed = null, nominal = toMin(slot.start);
           for (var s = nominal; s <= nominal + 150; s += 15) {
             if (opts.after && day === opts.after.day && s < opts.after.min) continue;
             if (inBusy(s)) continue;
-            var cap = Math.min(slot.cap, nextBusy(s) - s - 5, LATEST - s);
+            var cap = Math.min(slot.cap, nextBusy(s) - s - 5, LATEST - s, cfg.maxDay ? cfg.maxDay - dayUsed : 1e9);
             if (cap >= min) { placed = { s: s, cap: cap }; break; }
           }
           if (!placed) return;
@@ -620,6 +652,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
           if (kind !== 'recall') {
             var best = null;
             KEYS.forEach(function (k) {
+              if (dayAllowed && !dayAllowed[k]) return;
               subjExams[k].forEach(function (e) {
                 var rate = (remMin[e.id] || 0) / daysLeft(day0, e);
                 if (rate <= 0) return;
@@ -645,10 +678,10 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
               got.forEach(function (r) {
                 paceUse[day + '|' + r.g.key] = (paceUse[day + '|' + r.g.key] || 0) + 1;
                 r.done = true; remMin[r.exam.id] -= r.m; used[r.subj] += r.m; usedAll += r.m;
-                var kk = r.exam.id + ':' + (r.opt ? 'opt' : r.kind === 'drill' ? 'learn' : r.kind); remKind[kk]--;
+                var kk = r.exam.id + ':' + (r.opt ? 'opt' : r.vocab ? 'vocab' : r.kind === 'drill' ? 'learn' : r.kind); remKind[kk]--;
                 if (r.kind === 'learn' || r.kind === 'drill') learned.push({ it: r.it, subj: r.subj, due: day, step: 0, last: null });
               });
-              busy.push([start - 5, start + dur]);
+              busy.push([start - 5, start + dur]); dayUsed += dur;
               prevSubj = best.subj; usedSubjCount[best.subj] = (usedSubjCount[best.subj] || 0) + 1;
               return;
             }
@@ -661,7 +694,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
           var rsub = labels.slice(0, 3).join(' · ') + (labels.length > 3 ? ' +' + (labels.length - 3) : '');
           addBlock(day, fromMin(start), rc.dur, rc.subj, 'recall', rtitle, rsub, rc.entries.map(function (L) { return L.it.id; }));
           markReviewed(rc.entries, day);
-          busy.push([start - 5, start + rc.dur]);
+          busy.push([start - 5, start + rc.dur]); dayUsed += rc.dur;
           prevSubj = rc.subj; usedSubjCount[rc.subj] = (usedSubjCount[rc.subj] || 0) + 1;
         });
       });
@@ -840,34 +873,34 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
   var MV = ' Method: cover the Spanish, write each form from the English, redo only the misses, then use 3 of them in sentences about your week. Re-test the misses tomorrow.';
   var MP = ' Method: write the correct Spanish on paper without looking. Keep your own list of repeat mistakes and read it before every Spanish piece of writing.';
   g('esIV', 'es', 'es3', 'Irregular verbs · verbos irregulares', [
-    ['Present: stem changes and irregular yo forms', 15, 'x', 'tener, venir, querer, poder, pedir, dormir; hago, pongo, salgo, traigo', 0,
+    ['Present: stem changes and irregular yo forms', 10, 'xv', 'tener, venir, querer, poder, pedir, dormir; hago, pongo, salgo, traigo', 0,
       'Must know: tener, venir, querer, poder, pedir, dormir in all six persons (e→ie, o→ue, e→i). Irregular yo forms: hago, pongo, salgo, traigo, conozco, doy, sé, voy.' + MV],
-    ['Preterite: ser/ir, dar, ver, then u-, i- and j-stems', 20, 'x', 'fui, di, vi; estuve, tuve, pude, puse; hice, quise, vine; dije, traje', 0,
+    ['Preterite: ser/ir, dar, ver, then u-, i- and j-stems', 15, 'xv', 'fui, di, vi; estuve, tuve, pude, puse; hice, quise, vine; dije, traje', 0,
       'Must know: ser and ir are identical (fui, fuiste, fue, fuimos, fuisteis, fueron). dar: di, diste, dio, dimos, disteis, dieron. ver: vi, viste, vio, vimos, visteis, vieron. Irregular stems: estuv-, tuv-, pud-, pus-, sup-, hic- (hizo), quis-, vin-, dij-, traj-, with endings -e, -iste, -o, -imos, -isteis, -ieron (-eron after j: dijeron, trajeron). -ir verbs also change in he/she/they: pidió, durmieron, prefirió.' + MV],
-    ['Imperfect, future and conditional irregulars', 15, 'x', 'era, iba, veía; tendr-, har-, dir-, podr-', 0,
+    ['Imperfect, future and conditional irregulars', 10, 'xv', 'era, iba, veía; tendr-, har-, dir-, podr-', 0,
       'Must know: only three irregular imperfects: ser (era), ir (iba), ver (veía). Future and conditional share one irregular stem: tendr-, har-, dir-, podr-, pondr-, saldr-, vendr-, querr-, sabr-, habr-. Future endings -é, -ás, -á, -emos, -éis, -án; conditional -ía, -ías, -ía, -íamos, -íais, -ían.' + MV],
-    ['Subjunctive, commands and participles', 15, 'x', 'sea, vaya, esté, dé, sepa, haya; ven, ten, haz, di, sal, pon', 0,
+    ['Subjunctive, commands and participles', 10, 'xv', 'sea, vaya, esté, dé, sepa, haya; ven, ten, haz, di, sal, pon', 0,
       'Must know: irregular present subjunctive: sea, vaya, esté, dé, sepa, haya. All other verbs: take the yo form, drop the -o, swap the vowel (hablo→hable, como→coma). Tú commands, yes form only: ven, ten, haz, di, sal, pon, sé, ve. Participles: abierto, dicho, escrito, hecho, puesto, roto, visto, vuelto.' + MV]
   ]);
   g('esPor', 'es', 'es3', 'Portuñol · keep Portuguese out of your Spanish', [
-    ['Portuguese words that slip in: the 12 most common', 15, 'x', 'muito→muy/mucho, mas→pero, também→también, ainda→todavía', 0,
+    ['Portuguese words that slip in: the 12 most common', 10, 'xv', 'muito→muy/mucho, mas→pero, também→también, ainda→todavía', 0,
       'Must know: muito→muy/mucho, mas→pero, também→también, ainda→todavía, depois→después, então→entonces, já→ya, só→solo, ou→o, e→y, onde→donde, ontem→ayer. Trap: Portuguese mas means but, Spanish más means more.' + MP],
-    ['Spelling patterns between the two languages', 15, 'x', '-ção→-ción, -dade→-dad, nh→ñ, lh→j, ch→ll', 0,
+    ['Spelling patterns between the two languages', 10, 'xv', '-ção→-ción, -dade→-dad, nh→ñ, lh→j, ch→ll', 0,
       'Must know: -ção→-ción (informação→información), -dade→-dad (realidade→realidad), nh→ñ (montanha→montaña), lh→j (filho→hijo, trabalho→trabajo), ch→ll (chamar→llamar, chegar→llegar), ç→z or c (coração→corazón). Spanish has no ã, õ, ê, ô or à.' + MP],
-    ['False friends and gender flips', 15, 'x', 'cena, exquisito, embarazada, polvo; el viaje, el puente, la leche', 0,
+    ['False friends and gender flips', 10, 'xv', 'cena, exquisito, embarazada, polvo; el viaje, el puente, la leche', 0,
       'Must know: cena = dinner (Portuguese cena = scene). exquisito = delicious (Portuguese esquisito = strange). embarazada = pregnant (Portuguese embaraçada = embarrassed). polvo = dust (Portuguese polvo = octopus). Spanish masculine: el viaje, el paisaje, el puente, el árbol. Spanish feminine: la leche, la sangre, la sal, la señal.' + MP],
-    ['Grammar traps: personal a, estar + gerundio, muy/mucho', 15, 'x', 'veo a mi madre; estoy comiendo; hace dos años', 0,
+    ['Grammar traps: personal a, estar + gerundio, muy/mucho', 10, 'xv', 'veo a mi madre; estoy comiendo; hace dos años', 0,
       'Must know: personal a before people: veo a mi madre (Portuguese has no a). estar + gerundio: estoy comiendo (Portuguese: estou a comer). muy + adjective or adverb, mucho + noun or verb (Portuguese uses muito for both). hace dos años = two years ago (Portuguese: há dois anos).' + MP],
-    ['Portuñol sweep: circle the Portuguese in one of your own texts', 15, 'x', 'Use an essay you already wrote.', 0,
+    ['Portuñol sweep: circle the Portuguese in one of your own texts', 10, 'xv', 'Use an essay you already wrote.', 0,
       'Use an essay or homework you already wrote in Spanish. Circle every word or ending that looks Portuguese and correct each one. Then write your top 5 repeat mistakes on a card and read it before you write in Spanish.']
   ]);
   g('esW', 'es', 'es2', 'Paper 2 · Writing: techniques', [
     ['Task map: Q1 argumentative or discursive, then Q2 descriptive or Q3 narrative; 300–400 words each', 30, '', 'Each answer is 20 marks: content 8, range and organisation 6, accuracy 6.'],
     ['Argumentative: thesis, three arguments, counter-argument, conclusion, persuasive devices', 45],
-    ['Discursive: balanced for-and-against structure', 30],
+    ['Discursive: balanced for-and-against structure', 30, 'o', 'Optional: Q1 lets you choose argumentative or discursive, and you are practising argumentative.'],
     ['Connectors bank: 25 linkers you can use without thinking', 30],
     ['Descriptive: senses, ser/estar, imperfect, similes, atmosphere', 30],
-    ['Narrative: preterite, imperfect and pluperfect, plot arc, time markers, dialogue', 30],
+    ['Narrative: preterite, imperfect and pluperfect, plot arc, time markers, dialogue', 30, 'o', 'Optional: Q2 lets you choose descriptive or narrative, and you are practising descriptive.'],
     ['Grammar: present subjunctive for opinion, doubt, emotion, purpose', 30],
     ['Grammar: imperfect subjunctive and conditional (si clauses)', 30],
     ['Grammar: perfect and pluperfect, passive and se impersonal', 30],
@@ -876,17 +909,34 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
   ]);
   g('esWp', 'es', 'es2', 'Paper 2 · Writing: practice', [
     ['Timed argumentative essay (40 minutes), self-mark with the mark scheme', 60, 'p'],
-    ['Timed discursive essay (40 minutes)', 60, 'p'],
+    ['Timed discursive essay (40 minutes)', 60, 'po'],
     ['Timed descriptive task (35 minutes)', 45, 'p'],
     ['Timed narrative task (35 minutes)', 45, 'po']
   ]);
-  g('esV', 'es', 'es2', 'Vocabulary by topic area (Papers 1 and 2)', [
-    ['Culture: entertainment, identity, the arts', 30, 'x', '25 words, 5 phrases, 3 arguments you could use.'],
-    ['Health and well-being: fitness, nutrition, managing well-being', 30, 'x'],
-    ['Education and future plans: school, higher education, careers', 30, 'x'],
-    ['Community and society: equality, lifestyle, society', 30, 'x'],
-    ['Our responsibility for the planet: environment, sustainable living', 30, 'x'],
-    ['Science and technology: innovation, social media, technology use', 30, 'x']
+  var MW = ' Method: write each word with its meaning, cover one side and test yourself, redo the misses. Then write 2 sentences using your 3 strongest words. Plan to use at least 5 of them in your next essay.';
+  g('esV', 'es', 'es2', 'Strong words · Spanish argumentative', [
+    ['Culture: entertainment, identity, the arts', 20, 'xv', 'patrimonio, identidad, ocio, fomentar, preservar', 0,
+      'Words to learn: el patrimonio (heritage), la identidad (identity), el arraigo (sense of roots), el ocio (leisure), la oferta cultural (cultural offer), la subvención (subsidy), el mestizaje cultural (cultural mixing), fomentar (to promote), enriquecer (to enrich), preservar (to preserve), mercantilizar (to commercialise), la pérdida de tradiciones (loss of traditions). Strong phrase: Resulta fundamental fomentar… (It is essential to promote…).' + MW],
+    ['Health and well-being: fitness, nutrition, managing well-being', 20, 'xv', 'sedentarismo, bienestar, dieta equilibrada, perjudicar', 0,
+      'Words to learn: la salud mental (mental health), el sedentarismo (sedentary lifestyle), la obesidad (obesity), la comida rápida (fast food), una dieta equilibrada (balanced diet), el estrés (stress), la adicción (addiction), la prevención (prevention), la sanidad pública (public healthcare), el bienestar (well-being), padecer (to suffer from), perjudicar (to harm), la esperanza de vida (life expectancy). Strong phrase: Está comprobado que… (It has been proven that…).' + MW],
+    ['Education and future plans: school, higher education, careers', 20, 'xv', 'formación profesional, salidas profesionales, beca, paro juvenil', 0,
+      'Words to learn: la enseñanza (teaching), la formación profesional (vocational training), la educación superior (higher education), las salidas profesionales (career prospects), el mercado laboral (job market), el paro juvenil (youth unemployment), la beca (scholarship), la matrícula (enrolment, fees), el fracaso escolar (school failure), las prácticas (work placement), adquirir experiencia (to gain experience), la presión académica (academic pressure). Strong phrase: Cada vez más jóvenes optan por… (More and more young people opt for…).' + MW],
+    ['Community and society: equality, lifestyle, society', 20, 'xv', 'desigualdad, convivencia, voluntariado, brecha salarial', 0,
+      'Words to learn: la desigualdad (inequality), la igualdad de oportunidades (equal opportunities), la discriminación (discrimination), la integración (integration), la convivencia (living together), el voluntariado (volunteering), la solidaridad (solidarity), la pobreza (poverty), la brecha salarial (pay gap), los derechos humanos (human rights), el envejecimiento de la población (ageing population), la ciudadanía (citizenship). Strong phrase: No cabe duda de que… (There is no doubt that…).' + MW],
+    ['Our responsibility for the planet: environment, sustainable living', 20, 'xv', 'cambio climático, emisiones, renovables, concienciar', 0,
+      'Words to learn: el cambio climático (climate change), el calentamiento global (global warming), las emisiones (emissions), la contaminación (pollution), los combustibles fósiles (fossil fuels), las energías renovables (renewable energy), el reciclaje (recycling), la deforestación (deforestation), la sequía (drought), el desarrollo sostenible (sustainable development), la huella de carbono (carbon footprint), concienciar (to raise awareness), los residuos (waste). Strong phrase: Es urgente tomar medidas… (It is urgent to take action…).' + MW],
+    ['Science and technology: innovation, social media, technology use', 20, 'xv', 'avance tecnológico, privacidad, brecha digital, desinformación', 0,
+      'Words to learn: el avance tecnológico (technological advance), la inteligencia artificial (artificial intelligence), las redes sociales (social media), la privacidad (privacy), la brecha digital (digital divide), el ciberacoso (cyberbullying), la dependencia (dependence), la desinformación (misinformation), las noticias falsas (fake news), el teletrabajo (remote working), el aislamiento (isolation), innovar (to innovate). Strong phrase: A pesar de las ventajas… (Despite the advantages…).' + MW]
+  ]);
+  g('esD', 'es', 'es2', 'Strong words · Spanish descriptive', [
+    ['People: appearance and character', 20, 'xv', 'mirada penetrante, tez morena, testarudo, risueño', 0,
+      'Words to learn: la mirada penetrante (piercing gaze), la sonrisa traviesa (cheeky smile), la tez morena or pálida (dark or pale complexion), las arrugas (wrinkles), corpulento (stocky), delgado (slim), encorvado (hunched), el andar (the way someone walks), testarudo (stubborn), risueño (cheerful), tímido (shy), orgulloso (proud), generoso (generous), el gesto (expression).' + MW],
+    ['Places and atmosphere', 20, 'xv', 'bullicio, penumbra, acogedor, sombrío, a lo lejos', 0,
+      'Words to learn: el bullicio (hustle and bustle), la penumbra (half-light), el rincón (corner), la ladera (hillside), la orilla (shore), la calle adoquinada (cobbled street), acogedor (cosy), abarrotado (packed), desolado (desolate), sombrío (gloomy), imponente (imposing), rodeado de (surrounded by), a lo lejos (in the distance), el ambiente (atmosphere).' + MW],
+    ['Senses and weather', 20, 'xv', 'aroma, murmullo, resplandor, niebla, bochorno', 0,
+      'Words to learn: el aroma (aroma), el sabor (taste), el murmullo (murmur), el estruendo (din), el susurro (whisper), el resplandor (glow), la brisa (breeze), el aguacero (downpour), la niebla (fog), el bochorno (sultry heat), el amanecer (dawn), el atardecer (dusk), sofocante (stifling), gélido (icy).' + MW],
+    ['Emotions and similes', 20, 'xv', 'añoranza, desasosiego, un nudo en la garganta, como si…', 0,
+      'Words to learn: la añoranza (longing), la nostalgia (nostalgia), la ilusión (excited hope), el desasosiego (unease), el alivio (relief), estremecerse (to shudder), un nudo en la garganta (a lump in the throat), el corazón le latía con fuerza (his heart pounded). Similes: blanco como la nieve, rápido como un rayo. Como si + imperfect or pluperfect subjunctive: como si el tiempo se hubiera detenido (as if time had stopped).' + MW]
   ]);
   g('esR', 'es', 'esx', 'Paper 1 · Reading: technique', [
     ['Format: Q1–6 multiple choice, Q7–12 missing sentences, Q13–20 matching, Q21–32 gap fill, Q33–40 multiple choice', 20, '', '40 marks, 1h30, no dictionaries.'],
@@ -914,11 +964,15 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     ['Timed essay 2 on a different topic (60 minutes)', 60, 'po'],
     ['Essay planning drill: plan five different questions, 5 minutes each', 30, 'po'],
   ]);
-  g('ptV', 'pt', 'pt3', 'Language drills (Papers 2 and 3)', [
-    ['Vocabulary: generation gap and free time', 30, 'x', '25 words, 5 phrases, 3 example sentences.'],
-    ['Vocabulary: media and technology', 30, 'x'],
-    ['Vocabulary: work and unemployment', 30, 'x'],
-    ['Vocabulary: development and the economy', 30, 'x'],
+  g('ptV', 'pt', 'pt3', 'Strong words · Portuguese argumentative, plus drills', [
+    ['Strong words: generation gap and free time', 20, 'xv', 'fosso geracional, autonomia, tempos livres, lazer', 0,
+      'Words to learn: o fosso geracional (generation gap), o conflito de gerações, a autonomia (independence), o respeito (respect), os valores tradicionais (traditional values), a rebeldia (rebelliousness), o diálogo (dialogue), os tempos livres (free time), o lazer (leisure), o passatempo (hobby), o convívio (socialising), o sedentarismo (sedentary lifestyle). Strong phrase: É inegável que… (It is undeniable that…).' + MW],
+    ['Strong words: media and technology', 20, 'xv', 'meios de comunicação social, desinformação, ecrã, privacidade', 0,
+      'Words to learn: os meios de comunicação social (the media), as redes sociais (social media), a desinformação (misinformation), as notícias falsas (fake news), a privacidade (privacy), a dependência (dependence), o ecrã (screen), o telemóvel (mobile phone), a liberdade de expressão (freedom of speech), a influência (influence), a censura (censorship), manipular (to manipulate), a imprensa (the press). Strong phrase: Não há dúvida de que… (There is no doubt that…).' + MW],
+    ['Strong words: work and unemployment', 20, 'xv', 'desemprego, precariedade, estágio, mercado de trabalho', 0,
+      'Words to learn: o desemprego (unemployment), o mercado de trabalho (job market), o salário mínimo (minimum wage), a precariedade (job insecurity), o contrato a prazo (fixed-term contract), o despedimento (dismissal), o subsídio de desemprego (unemployment benefit), o estágio (internship), a qualificação (qualification), a formação profissional (vocational training), a emigração dos jovens (youth emigration), o teletrabalho (remote work), o horário de trabalho (working hours). Strong phrase: Cada vez mais jovens… (More and more young people…).' + MW],
+    ['Strong words: development and the economy', 20, 'xv', 'crescimento económico, desigualdade social, custo de vida', 0,
+      'Words to learn: o crescimento económico (economic growth), o desenvolvimento sustentável (sustainable development), a desigualdade social (social inequality), a pobreza (poverty), o custo de vida (cost of living), a inflação (inflation), a dívida (debt), o investimento (investment), a globalização (globalisation), as infraestruturas (infrastructure), a classe média (middle class), o rendimento (income), o imposto (tax). Strong phrase: Torna-se fundamental… (It becomes essential…).' + MW],
     ['Grammar drill: conjuntivo', 30, 'x'],
     ['Grammar drill: infinitivo pessoal and pronoun placement', 30, 'x']
   ]);
@@ -961,7 +1015,7 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     ['Grammatical manipulation: verb forms, pronouns, agreement', 30],
     ['Comprehension: answer in your own words, never copy whole sentences', 30],
     ['Final task (about 140 words): use both passages plus your own opinion', 30],
-    ['Grammar review: conjuntivo, infinitivo pessoal, pronoun placement, passive, prepositions', 35]
+    ['Grammar review: conjuntivo, infinitivo pessoal, pronoun placement, passive, prepositions', 30]
   ]);
   g('ptRp', 'pt', 'pt2', 'Paper 2 · practice', [
     ['Past paper 9718/02 June 2022, timed 1h45', 105, 'pxo']
@@ -1037,10 +1091,11 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
     subjects: [{ key: 'dt', name: 'DT', short: 'DT', weight: 1.15, color: ['#8f7bff', '#ece9ff', '#a190ff', '#221d4f'] }, { key: 'es', name: 'Spanish', weight: 1.25, color: ['#c98a00', '#fff3d1', '#f5c242', '#3a3012'] }, { key: 'pt', name: 'Portuguese', weight: 1, color: ['#0c9a6b', '#dcf6ea', '#35d6a0', '#10382f'] }],
     groups: RAW, exams: EXAMS, events: EV,
     slots: {
-      free: [{ id: 'M', start: '10:00', cap: 110, kind: 'deep' }, { id: 'M2', start: '11:50', cap: 60, kind: 'mid' }, { id: 'A1', start: '14:30', cap: 60, kind: 'mid' }, { id: 'A2', start: '15:50', cap: 60, kind: 'mid' }, { id: 'A3', start: '17:00', cap: 45, kind: 'mid' }, { id: 'E', start: '19:30', cap: 30, kind: 'recall' }],
-      school: [{ id: 'S1', start: '16:15', cap: 45, kind: 'mid' }, { id: 'S2', start: '17:15', cap: 45, kind: 'mid' }, { id: 'S3', start: '18:15', cap: 40, kind: 'mid' }, { id: 'E', start: '19:30', cap: 30, kind: 'recall' }]
+      free: [{ id: 'V', start: '09:40', cap: 20, min: 15, kind: 'vocab' }, { id: 'M', start: '10:00', cap: 110, kind: 'deep' }, { id: 'M2', start: '11:50', cap: 60, kind: 'mid' }, { id: 'A1', start: '14:30', cap: 60, kind: 'mid' }, { id: 'A2', start: '15:50', cap: 60, kind: 'mid' }, { id: 'A3', start: '17:00', cap: 45, kind: 'mid' }, { id: 'E', start: '19:30', cap: 30, kind: 'recall' }],
+      school: [{ id: 'V', start: '15:45', cap: 20, min: 15, kind: 'vocab' }, { id: 'S1', start: '16:15', cap: 45, kind: 'mid' }, { id: 'S2', start: '17:15', cap: 45, kind: 'mid' }, { id: 'S3', start: '18:15', cap: 40, kind: 'mid' }, { id: 'E', start: '19:30', cap: 30, kind: 'recall' }]
     },
-    pace: { esIV: 1, esPor: 1 }, added: ['esIV', 'esPor'], addedMsg: 'New Spanish topics added: Irregular verbs and Portuñol. Your plan was updated.',
+    maxSubj: 2, maxDay: 305, rankAgg: 1,
+    pace: { esIV: 1, esPor: 1 }, added: ['esIV', 'esPor', 'esD'], addedMsg: 'Your plan was updated: about 5 hours a day, 2 subjects a day, and a daily 20-minute words block.',
     light: ['2026-12-31'], deficitW: 0.5, rateW: 2, how: HOW, always: ALWAYS, daynote: DAYNOTE, coach: COACH,
     recallTitle: { dt: 'Flashcard recall · DT' },
     fixed: [
