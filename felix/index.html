@@ -358,6 +358,23 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
 
 .how{white-space:pre-line}
 
+/* practice questions and swap */
+.trow{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.trow label{flex:1;min-width:0}
+.trow .btn{flex:none}
+.qb{margin-top:6px;margin-right:6px}
+.sheet.pr .prog{font-size:13px;color:var(--muted);margin:6px 0 10px}
+.qc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;display:grid;gap:8px}
+.qc.ok{border-color:#2fa86a;background:rgba(47,168,106,.08)}
+.qc.no{border-color:#d8a21c;background:rgba(216,162,28,.10)}
+.qt{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:600;line-height:1.35}
+.qt em{font-style:normal;font-weight:700;color:var(--muted);font-size:12px}
+.qn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.qa{background:rgba(127,127,127,.12);border-radius:10px;padding:10px;font-size:14px;line-height:1.45}
+.qm{display:flex;gap:8px;flex-wrap:wrap}
+#swsubj{width:100%;margin-bottom:8px}
+#swbtn{margin:6px 0}
+
 </style>
 </head>
 <body>
@@ -1112,6 +1129,148 @@ html.stadium .frbox{background:rgba(17,26,51,.88)}
 
 </script>
 <script>
+/* Practice questions that open inside the planner.
+   Sets are keyed by name. Items are linked three ways:
+   PRACTICE_ID    exact item id (Felix's planner)
+   PRACTICE_GROUP group key, every item in the group (Felix's planner)
+   PRACTICE_TEXT  exact item text (friend builder)
+   Vocabulary items with "Words to learn:" get a word test automatically. */
+(function (root) {
+  var SETS = {}, DTNOTE = 'Answer points are a summary of the Cambridge 9705 syllabus topic list (2025 to 2027). Marks are typical, not official. Check your teacher’s wording too.';
+
+  /* ---------------- DT 13 ---------------- */
+  SETS.dt13_0 = { title: 'Topic 13 · Service sectors', intro: DTNOTE, qs: [
+    { q: 'Name the five service sectors in design and manufacturing, in the order a product passes through them.', m: 2, a: '1 Extraction of raw materials\n2 Design and development\n3 Manufacturing\n4 Marketing and sales\n5 Repair and maintenance' },
+    { q: 'Pick a product (a bicycle or a smartphone). Describe what happens in two of the five sectors for that product.', m: 4, a: 'Award a mark for naming a sector and a mark for a detail about your product. Example, smartphone:\n• Raw materials: metals such as lithium and cobalt are mined and refined, silicon is processed.\n• Design and development: CAD models, prototypes, user testing.\n• Manufacturing: circuit boards and assembly lines.\n• Marketing and sales: adverts, shops, online stores.\n• Repair: screen and battery replacement.' },
+    { q: 'Explain why manufacturers care about repair and maintenance as a sector.', m: 3, a: '• It makes the product last longer and keeps customers loyal.\n• Spare parts and servicing bring in more income.\n• Warranty promises must be met.\n• It reduces waste, which supports sustainability.\n• Repair data shows designers what fails.' },
+    { q: 'Explain how design and development depends on marketing and sales.', m: 3, a: '• Market research tells designers what consumers want and will pay.\n• Sales figures show which products work.\n• Customer feedback and complaints drive improvements.\n• The target market sets the style, features and price limits.' },
+    { q: 'Discuss two environmental problems linked to extracting raw materials.', m: 4, a: 'Pick two and develop each (problem, then effect):\n• Mining destroys habitats and pollutes soil and water.\n• Extraction uses a lot of energy and releases carbon dioxide.\n• Non-renewable resources run out.\n• Large amounts of water are used or contaminated.\nA good answer also names a response, such as using recycled materials.' }
+  ] };
+  SETS.dt13_1 = { title: 'Topic 13 · Roles', intro: DTNOTE, qs: [
+    { q: 'Describe the role of the designer in a manufacturing business.', m: 3, a: '• Identifies the need and writes the brief and specification.\n• Researches, generates and develops ideas, often with CAD.\n• Produces drawings, models and prototypes and tests them.\n• Chooses materials and processes with cost and manufacture in mind.\n• Works with the manufacturer and considers users and the environment.' },
+    { q: 'Describe the role of the manufacturer.', m: 3, a: '• Turns the design into products, usually in quantity.\n• Plans production and buys materials and components.\n• Makes the products with quality checks.\n• Keeps to cost, time, safety and legal standards.\n• Delivers the products to retailers or customers.' },
+    { q: 'Describe two roles of the consumer in design and manufacture.', m: 3, a: '• Creates demand by buying, or not buying.\n• Gives feedback through reviews, surveys and complaints.\n• Uses purchasing power to push for ethical and sustainable products.\n• Looks after the product and disposes of it responsibly, for example by recycling.' },
+    { q: 'Name four workers in a manufacturing industry and say what each does.', m: 4, a: 'One mark each for a correct worker and task. Examples:\n• CAD technician: produces and updates drawings and models.\n• Machine operator: runs and checks production machines.\n• Quality controller: inspects and tests products against the specification.\n• Maintenance engineer: services and repairs machines.\n• Production manager: plans schedules and staffing.\n• Health and safety officer: checks risks and procedures.' },
+    { q: 'Explain why designers and manufacturers need to communicate.', m: 3, a: '• To check the design can be made with the available processes and materials.\n• To avoid expensive changes late on.\n• To agree sizes, tolerances and cost.\n• To feed back problems from the factory floor to the designer.' }
+  ] };
+  SETS.dt13_2 = { title: 'Topic 13 · Hand and automated production', intro: DTNOTE, qs: [
+    { q: 'State two characteristics of hand production.', m: 2, a: '• Operators control the tools and the process by hand.\n• Needs skill and is slow.\n• Suits one-off or bespoke products.\n• Quality can vary from item to item.' },
+    { q: 'Give two advantages and two disadvantages of automated production systems.', m: 4, a: 'Advantages (any two):\n• Consistent quality and accuracy.\n• High output, fast.\n• Can run all day and night.\n• Lower labour cost per item.\n• Removes people from dangerous tasks.\nDisadvantages (any two):\n• High cost to set up.\n• Needs skilled technicians and regular maintenance.\n• Can cause job losses.\n• Less flexible, changing the product is costly.\n• A breakdown can stop the whole line.' },
+    { q: 'Explain why a small craft workshop might choose hand production rather than automation.', m: 3, a: '• Low volumes, so automation would not pay back.\n• Low start-up cost.\n• Easy to change the design or make it to order.\n• Customers pay a premium for handmade, unique items.' },
+    { q: 'Discuss the effect on workers when a factory changes from hand to automated production.', m: 4, a: 'Give both sides:\n• Fewer unskilled and repetitive jobs.\n• New jobs for programmers, technicians and maintenance, so retraining is needed.\n• Safer work and less strain.\n• Job insecurity and possible redundancies.\nFinish with a judgement.' },
+    { q: 'What is meant by a production process in a manufacturing industry? Give examples.', m: 3, a: '• The set of operations that turns materials into a finished product.\n• Examples: shaping, forming, redistribution, wasting, joining and finishing.\n• The process is chosen to suit the material, the quantity, the cost and the quality needed.' }
+  ] };
+  SETS.dt13_3 = { title: 'Topic 13 · Technology and digital technology', intro: DTNOTE, qs: [
+    { q: 'Give three ways designers use technology-based systems.', m: 3, a: '• CAD to draw and model ideas in 2D and 3D.\n• Simulation to test a design before making it.\n• 3D printing for fast prototypes.\n• Cloud sharing so a team can work on the same files.\n• Online research and digital sketching.' },
+    { q: 'Give three ways manufacturers use technology-based systems.', m: 3, a: '• CAM and CNC machines.\n• Robots on assembly lines.\n• Computer stock control and ordering.\n• Sensors and vision systems for quality checks.\n• Monitoring production and tracking the supply chain.' },
+    { q: 'Describe how retailers and consumers use technology-based systems.', m: 2, a: 'Retailers: online shops, barcode or RFID stock tracking, electronic tills, targeted adverts.\nConsumers: ordering online, reading reviews, comparing prices, customising products on websites or apps.' },
+    { q: 'Explain how digital technology is used in marketing and sales.', m: 4, a: '• Social media and targeted online adverts.\n• Email campaigns.\n• Online shops (e-commerce) that sell all day.\n• Data analytics on what customers browse and buy.\n• Augmented reality to try products, for example furniture in your room.' },
+    { q: 'Discuss the advantages and disadvantages of CAD and CAM for designers and manufacturers.', m: 6, a: 'Advantages: fast changes to a design, accurate and repeatable, easy to share, links design to production, less waste.\nDisadvantages: costly software and machines, training needed, relies on power and IT, data security risks, can reduce hand skills and jobs.\nA 6-mark answer is a paragraph with examples and a short judgement.' }
+  ] };
+
+  /* ---------------- DT 14 to 18 (topic level) ---------------- */
+  SETS.dt14 = { title: 'Topic 14 · Business and commercial practices', intro: DTNOTE, qs: [
+    { q: 'Name the five stages of the product life cycle in order and describe one feature of each.', m: 4, a: '1 Research and development: ideas, design and testing, costs but no sales.\n2 Introduction: product launched, sales low, heavy promotion.\n3 Growth: sales and profit rise quickly, competitors appear.\n4 Maturity: sales peak and level off, price competition.\n5 Decline: sales fall as tastes change or a new product replaces it.' },
+    { q: 'Describe two product extension strategies used in the decline stage, with one advantage and one disadvantage of each.', m: 4, a: '• Discounting: clears stock and keeps sales going, but cuts profit and can harm the brand.\n• Updating the packaging: cheap way to look fresh, but the product itself is unchanged.\n• Adding features: gives a new reason to buy, but costs development and tooling.' },
+    { q: 'Describe two market research methods and what each can find out.', m: 4, a: '• Surveys and questionnaires: many people, quick and cheap, mostly numbers.\n• Interviews: detailed opinions, but slow and few people.\n• Focus groups: a group reacts to samples or prototypes and discusses.\n• Customer observation: shows how people really use a product.' },
+    { q: 'State three purposes of market research.', m: 3, a: '• To measure demand.\n• To find out about the competition.\n• To identify the target market and what it needs and can pay.' },
+    { q: 'Explain the four Ps of the marketing mix, using a named product.', m: 4, a: 'Price: what the customer pays.\nProduct: its features, quality and design.\nPromotion: how people hear about it, such as adverts and social media.\nPlace: where and how it is sold, such as shops and online.\nOne mark for each P applied to your product.' },
+    { q: 'Explain the relationship between scale of production and unit cost.', m: 3, a: '• As quantity rises, fixed costs such as tooling and set-up are shared over more items.\n• Bulk buying lowers material prices and automation lowers labour per item.\n• So the cost of each item falls. One-off products cost the most each.' }
+  ] };
+  SETS.dt15 = { title: 'Topic 15 · Quantity production', intro: DTNOTE, qs: [
+    { q: 'Explain the difference between a model, a prototype and a marketable product.', m: 3, a: '• Model: shows look, size or ergonomics, often in cheap material, may not work.\n• Prototype: a working version used to test and improve the design.\n• Marketable product: made to the final specification in the right materials, quality-checked and ready to sell.' },
+    { q: 'What does a manufacturing specification contain?', m: 4, a: '• Materials and components.\n• Sizes and tolerances.\n• Processes and equipment, and the assembly order.\n• Finish.\n• Quality checks.\n• Quantity, time, cost and safety points.' },
+    { q: 'Compare one-off, batch and mass production, with a product for each.', m: 4, a: '• One-off: a single bespoke item, skilled and slow, high cost each, very flexible (a custom wedding dress).\n• Batch: a set number of identical items, reusable jigs and moulds, changeover between batches (bread or furniture runs).\n• Mass: continuous high volume, automation and dedicated tooling, lowest cost each, inflexible (smartphones).' },
+    { q: 'Explain just in time (JIT) with one advantage and one disadvantage.', m: 4, a: '• Parts arrive only when they are needed for production.\n• Advantage: less storage space and less money tied up in stock.\n• Disadvantage: a late delivery can stop the whole line.' },
+    { q: 'What is a jig, and how does it improve production?', m: 3, a: '• A device that holds the work or guides the tool in a fixed position.\n• Gives accuracy and repeatability.\n• Faster, needs less skill and is safer.\n• A former is similar: it shapes material to the same form each time.' },
+    { q: 'Explain Kaizen (continuous improvement).', m: 3, a: '• Many small, continual improvements by all workers.\n• Reduces waste, raises quality and productivity.\n• Cheap to start, for example through suggestion schemes.' },
+    { q: 'Explain concurrent engineering and one benefit.', m: 3, a: '• Design, manufacturing and marketing teams work at the same time instead of one after another.\n• Benefit: faster to market and fewer redesigns.\n• It needs good communication.' }
+  ] };
+  SETS.dt16 = { title: 'Topic 16 · Materials processing in industry', intro: DTNOTE, qs: [
+    { q: 'Give one industrial process for each category: shaping, forming, redistribution, wasting.', m: 4, a: '• Shaping: die cutting, turning on a lathe, calendering or plasma cutting.\n• Forming: blow moulding, steam bending, laminating, press forming or spinning.\n• Redistribution: injection moulding, extrusion, casting, rotational moulding, compression moulding or 3D printing.\n• Wasting: CNC milling or stamping.' },
+    { q: 'Describe how injection moulding works and give a suitable product.', m: 4, a: '• Polymer granules are heated until molten.\n• The melt is injected under pressure into a closed mould.\n• It cools and sets, then the mould opens and the part is ejected.\n• Suits thermoplastics in high volume, for example bottle caps or toy bricks.\n• Moulds are expensive, so it only pays for large runs.' },
+    { q: 'State two advantages of CNC milling over manual milling.', m: 2, a: '• Accurate and repeatable.\n• Can cut complex shapes from a program.\n• Runs continuously with less operator skill.\n• Quick changeover by loading a new program.' },
+    { q: 'Compare permanent and temporary joining methods with two examples of each.', m: 4, a: '• Permanent: welding, brazing, soldering, adhesives such as epoxy, nails. Strong, but cannot be undone.\n• Temporary: nuts and bolts, screws, knock-down fittings. Allow repair, disassembly and recycling, but can loosen.' },
+    { q: 'Explain two ways of enhancing metals, from annealing, case hardening, hardening and tempering, and work hardening.', m: 4, a: '• Annealing: heat and cool slowly to soften and relieve stress.\n• Hardening and tempering: heat, quench to make hard and brittle, then temper to reduce brittleness (chisels).\n• Case hardening: adds carbon to the surface of low carbon steel for a hard outside and tough core (gears).\n• Work hardening: bending or hammering cold makes metal harder but more brittle.' },
+    { q: 'Name three polymer additives and the property each gives.', m: 3, a: '• Plasticisers: flexibility.\n• Pigments: colour.\n• Fillers: bulk, stiffness or lower cost.\n• Anti-static agents: reduce static build-up.\n• Flame retardants: slow burning.\n• Stabilisers: protect against heat or UV.' },
+    { q: 'Explain CMYK colour separation, with one advantage and one disadvantage.', m: 4, a: '• An image is split into cyan, magenta, yellow and black layers, printed on top of each other to make full colour.\n• Advantage: full colour from only four inks, cost-effective.\n• Disadvantage: some colours, such as metallics or very bright shades, cannot be reproduced, and misaligned layers blur the print.' }
+  ] };
+  SETS.dt17 = { title: 'Topic 17 · Quality systems', intro: DTNOTE, qs: [
+    { q: 'Distinguish between quality assurance (QA) and quality control (QC).', m: 4, a: '• QA: planned checks at every stage of production to prevent faults. It looks at the process.\n• QC: inspection and testing of the finished product to find faults, then accept or reject. It looks at the product.' },
+    { q: 'Explain Total Quality Management (TQM) and two benefits.', m: 3, a: '• Everyone in the company is responsible for quality, with a focus on the customer and continuous improvement.\n• Benefits: fewer defects and less waste, lower costs, better reputation, happier customers.' },
+    { q: 'Give four tests carried out before or during manufacture.', m: 4, a: '• Material testing (strength, hardness).\n• Dimensional checks with gauges or callipers against tolerances.\n• Joining and assembly checks, such as joint strength and fit.\n• Visual checks for finish, colour and defects.' },
+    { q: 'Give two benefits of quality systems to consumers and two to manufacturers.', m: 4, a: 'Consumers: safe and reliable products, consistent quality, longer life.\nManufacturers: fewer returns and less waste, a stronger brand, meeting legal and customer standards, lower costs.' },
+    { q: 'What is ISO, and why would a company test against external standards?', m: 3, a: '• ISO is the International Organization for Standardization, which publishes international standards.\n• Testing to them proves safety and quality, builds trust and opens markets.\n• It also allows fair comparison between suppliers.' }
+  ] };
+  SETS.dt18 = { title: 'Topic 18 · Digital technology', intro: DTNOTE, qs: [
+    { q: 'Name two types of CAD software, with a use and an advantage or disadvantage of each.', m: 4, a: '• 3D modelling: virtual prototypes that are easy to change and link to CAM. Costly and needs training.\n• 2D technical drawing: precise orthographic drawings. Needs drawing skills and standards.\n• Desktop publishing: packaging and posters. • Photo manipulation: images for adverts.' },
+    { q: 'Compare laser cutting and vinyl cutting.', m: 4, a: '• Laser: a focused beam cuts or engraves sheet materials such as acrylic, wood, card and thin metal. Precise, fast, no tool wear, but heat marks, fumes and high machine cost.\n• Vinyl cutting: a small blade cuts self-adhesive vinyl for signs and stickers. Cheap and quick, but limited to thin sheet.' },
+    { q: 'Explain the difference between stereolithography and fused deposition modelling (3D printing).', m: 4, a: '• Stereolithography: a UV laser cures liquid resin layer by layer. Fine detail and smooth surface, but resin is brittle and parts need washing and curing.\n• FDM: melted plastic filament is laid down layer by layer. Cheap and strong parts, but visible layer lines.' },
+    { q: 'What is RFID, and how can it be used in manufacturing or retail?', m: 3, a: '• Tags send a radio signal that a reader picks up without line of sight.\n• Use: stock control, tracking parts and deliveries, reducing theft.\n• Drawbacks: cost per tag and privacy concerns.' },
+    { q: 'Give advantages and one disadvantage of web conferencing and collaborative working for a design team.', m: 3, a: '• Advantages: team members in different countries meet without travel, share screens and models live, save time and cost.\n• Disadvantage: needs reliable internet, time zones are awkward and data can be less secure.' },
+    { q: 'Explain how augmented reality can help designers and consumers.', m: 4, a: '• Designers: place a 3D model in a real space to check size and fit.\n• Consumers: preview furniture in a room or try on products before buying.\n• Limits: cost, accuracy and needing a suitable device.' }
+  ] };
+
+  /* ---------------- Spanish writing ---------------- */
+  var SCHEME = 'Self-mark: content /8 (clear position, three developed arguments with examples, counter-argument, conclusion), range and organisation /6 (connectors, paragraphs, varied structures), accuracy /6 (subjunctive, ser/estar, agreement, accents, no Portuguese words). Source: Cambridge 9844 Paper 2 mark scheme.';
+  SETS.esArgTest = { title: 'Argumentative · quick checks', btn: 'Quick checks', intro: 'Answer on paper or aloud, then show the answer points. These are model answers in my own words.', qs: [
+    { q: 'Write the six parts of an argumentative essay in order.', a: '1 Introduction with your position (tesis)\n2 Argument 1 with an example\n3 Argument 2 with an example\n4 Argument 3 with an example\n5 Counter-argument and your reply\n6 Conclusion that repeats your position in new words\nThe mark scheme rewards a clear position, varied examples and a convincing conclusion.' },
+    { q: 'Give one Spanish phrase for each: stating your opinion, adding a point, contrasting, concluding.', a: 'Opinion: Personalmente, creo firmemente que… / Estoy convencido de que…\nAdding: Además… / Asimismo… / Por otra parte…\nContrasting: Sin embargo… / No obstante… / Por el contrario…\nConcluding: En definitiva… / En conclusión… / Por todo ello…' },
+    { q: 'Which verb form follows «No creo que…», «Dudo que…» and «Es importante que…»? Write one sentence with each.', a: 'The present subjunctive.\nNo creo que sea justo que unos tengan más oportunidades que otros.\nDudo que todos los jóvenes tengan el mismo acceso a la educación.\nEs importante que los gobiernos inviertan en sanidad.' },
+    { q: 'Turn «El deporte es bueno» into a strong thesis with three reasons.', a: 'Model: Estoy convencido de que el deporte diario en los colegios mejora la salud, la concentración y la convivencia de los alumnos.\nPattern: opinion phrase + que + subject + verb + three reasons.' },
+    { q: 'Write a rhetorical question you could use to open an essay about social media.', a: 'Model: ¿Realmente podemos hablar de libertad cuando pasamos horas pendientes de una pantalla?\nOther openers: a striking fact, a direct address (Imaginemos que…), a concession (Es cierto que…).' },
+    { q: 'Write a counter-argument and a reply for «los deberes deberían prohibirse».', a: 'Model: Es cierto que algunos profesores consideran que los deberes ayudan a repasar. Sin embargo, el exceso de tareas provoca estrés y reduce el tiempo de descanso, por lo que sería mejor limitarlos.' },
+    { q: 'Write a conclusion for the sport essay without copying your introduction.', a: 'Model: En definitiva, hacer deporte cada día no es un lujo, sino una inversión en salud y en convivencia. Por todo ello, los colegios deberían garantizarlo para todos.' }
+  ] };
+  SETS.esArgWrite = { title: 'Argumentative · timed titles', btn: 'Titles', intro: 'Pick one title, plan for 5 minutes, write 300 to 400 words in 40 minutes, then open the plan points and score yourself. Titles and plans are my own. ' + SCHEME, qs: [
+    { q: '«El Estado debería destinar más dinero a conservar las tradiciones que a financiar el cine y la música modernos. ¿Qué opinas?» (culture)', m: 20, a: 'Position: protect tradition first, because it cannot be replaced.\n1 El patrimonio perdido no se recupera.\n2 Las tradiciones crean identidad y arraigo.\n3 Atraen turismo y empleo local.\nCounter: el cine y la música actuales llegan a los jóvenes y crean empleo. Reply: apoyar ambos, pero proteger primero lo más frágil.\nWords: patrimonio, identidad, fomentar, preservar, subvención.' },
+    { q: '«El deporte debería ser obligatorio todos los días en los colegios. ¿Estás de acuerdo?» (health)', m: 20, a: 'Position: yes.\n1 Combate el sedentarismo y la obesidad.\n2 Mejora la concentración y el rendimiento.\n3 Enseña trabajo en equipo y convivencia.\nCounter: horarios llenos y alumnos a los que no les gusta competir. Reply: ofrecer variedad de deportes, no solo competición.\nWords: sedentarismo, bienestar, perjudicar, dieta equilibrada.' },
+    { q: '«Los estudios universitarios ya no garantizan un buen empleo, así que es mejor aprender un oficio.» Discute. (education)', m: 20, a: 'Discursive: give both sides, then your view.\nFor a trade: salidas profesionales, menos deudas, prácticas desde pronto.\nFor university: más formación general, mejores sueldos de media, más flexibilidad.\nConclusion: depende de la persona, y ambos caminos necesitan apoyo y becas.\nWords: formación profesional, mercado laboral, paro juvenil, beca.' },
+    { q: '«Los jóvenes deberían hacer voluntariado obligatorio antes de terminar el colegio. ¿Qué opinas?» (community)', m: 20, a: 'Choose a side.\nFor: solidaridad, convivencia, experiencia para el futuro, contacto con otras realidades.\nAgainst: lo obligatorio deja de ser voluntario, falta de tiempo, desigualdad de acceso.\nSensible conclusion: incentivar con créditos o certificados en vez de obligar.\nWords: voluntariado, desigualdad, convivencia, solidaridad.' },
+    { q: '«Cada ciudadano, y no los gobiernos, es el principal responsable de frenar el cambio climático. ¿Estás de acuerdo?» (planet)', m: 20, a: 'Choose a side, for example «los gobiernos y las empresas tienen la mayor responsabilidad».\nArguments: las leyes sobre emisiones y energías renovables solo las pueden dictar los gobiernos; las empresas generan buena parte de la contaminación; el ciudadano influye, pero poco por sí solo.\nCounter: los hábitos de reciclaje y consumo suman. Reply: son un complemento, no una solución suficiente.\nWords: cambio climático, emisiones, huella de carbono, concienciar.' },
+    { q: '«Las redes sociales hacen más daño que bien a los adolescentes. Argumenta tu postura.» (science and technology)', m: 20, a: 'Position: más daño que bien, if you agree.\n1 Ciberacoso y presión por la imagen.\n2 Dependencia y aislamiento.\n3 Desinformación y falta de privacidad.\nCounter: permiten comunicarse y aprender. Reply: sirven, pero sin límites los riesgos pesan más.\nWords: ciberacoso, dependencia, privacidad, desinformación.' }
+  ] };
+  SETS.esDescTest = { title: 'Descriptive · quick checks', btn: 'Quick checks', intro: 'Answer first, then show the model answers, which are my own.', qs: [
+    { q: 'Which verb do you use for a permanent feature and which for a state or place at that moment: ser or estar? One sentence each.', a: 'ser: permanent features. Era una mujer alta, de ojos oscuros.\nestar: state or place now. La plaza estaba llena de gente.' },
+    { q: 'Which past tense sets the scene in a description? Write two scene-setting sentences.', a: 'The imperfect, because it describes how things were.\nEl sol brillaba y el aire olía a pan recién hecho.\nLas calles estaban desiertas y solo se oía el murmullo del río.' },
+    { q: 'Describe a place using three of the five senses.', a: 'Model: En el mercado, el aroma a fruta madura se mezclaba con el humo de las parrillas (smell); un murmullo constante de voces llenaba el aire (sound); el sol abrasador me quemaba la nuca (touch).' },
+    { q: 'Write a simile for a face and one for a feeling.', a: 'Tenía la piel arrugada como un mapa antiguo.\nSentí un nudo en la garganta, como si el tiempo se hubiera detenido.\nRule: como si + imperfect or pluperfect subjunctive.' },
+    { q: 'Write one sentence with «a lo lejos» and an atmosphere word.', a: 'Model: A lo lejos, la ladera sombría desaparecía entre la niebla.' },
+    { q: 'Plan a 300-word description of a person in four paragraphs.', a: '1 First impression and setting (imperfect)\n2 Appearance in detail (ser, mirada, gestos)\n3 Character shown through a habit or action\n4 How you feel, and a closing image that echoes the opening' }
+  ] };
+  SETS.esDescWrite = { title: 'Descriptive · timed titles', btn: 'Titles', intro: 'Pick one title, plan for 5 minutes, write 300 to 400 words in 35 minutes, then compare with the plan points. Titles and plans are my own. ' + SCHEME.replace('three developed arguments with examples, counter-argument, conclusion', 'rich detail across the senses, consistently developed, a clear shape') , qs: [
+    { q: 'Describe un mercado o una calle de tu ciudad en un día de mucho calor.', m: 20, a: 'Shape: first impression, then smell, sound, touch, then one person or stall in close-up, then how you felt.\nTense: mostly imperfect.\nWords: bullicio, bochorno, sofocante, abarrotado, aroma, a lo lejos.\nSimile idea: el calor caía sobre la plaza como una manta pesada.' },
+    { q: 'Describe a una persona mayor que ha marcado tu vida.', m: 20, a: 'Shape: first image, face and hands, how they move, a habit that shows character, how you feel and a closing image.\nTense: imperfect, with ser for traits.\nWords: mirada penetrante, arrugas, encorvado, risueño, el andar, generoso.\nEnding idea: return to the object or gesture you opened with.' },
+    { q: 'Describe el barrio o la casa de tu infancia tal y como los recuerdas.', m: 20, a: 'Shape: arrival and first image, rooms or streets in order, sounds and smells, one memory in detail, the feeling now.\nTense: imperfect, with como si for memory.\nWords: añoranza, nostalgia, rincón, acogedor, penumbra, un nudo en la garganta.' },
+    { q: 'Describe una estación o un aeropuerto a primera hora de la mañana.', m: 20, a: 'Shape: the light and the quiet, the crowd building, details of two or three people, the sounds, the feeling of leaving.\nTense: imperfect.\nWords: amanecer, murmullo, estruendo, abarrotado, desolado, resplandor.' }
+  ] };
+  SETS.esConn = { title: 'Connectors bank', btn: 'Test linkers', intro: 'Write three for each type before you look. Aim to use them without thinking.', qs: [
+    { q: 'Addition: write three connectors.', a: 'además · asimismo · por otra parte · igualmente' },
+    { q: 'Contrast: write three connectors.', a: 'sin embargo · no obstante · en cambio · por el contrario' },
+    { q: 'Cause: write three connectors.', a: 'porque · ya que · puesto que · dado que · debido a (que)' },
+    { q: 'Consequence: write three connectors.', a: 'por eso · por lo tanto · así que · por consiguiente · de ahí que + subjunctive' },
+    { q: 'Concession: write three connectors.', a: 'aunque (subjunctive when it is hypothetical, indicative for a fact) · a pesar de que · si bien · pese a (que)' },
+    { q: 'Giving an example: write three connectors.', a: 'por ejemplo · un claro ejemplo es… · como ilustra… · es el caso de…' },
+    { q: 'Ordering points: write four connectors.', a: 'en primer lugar · en segundo lugar · por último · por un lado… por otro (lado)' },
+    { q: 'Concluding: write three connectors.', a: 'en definitiva · en conclusión · en resumen · por todo ello · para concluir' }
+  ] };
+
+  /* ---------------- combined sets for the friend builder ---------------- */
+  function join(title, btn, parts) { var qs = []; parts.forEach(function (k) { qs = qs.concat(SETS[k].qs); }); return { title: title, btn: btn, intro: SETS[parts[0]].intro, qs: qs }; }
+  SETS.dt13_all = join('Topic 13 · Industrial practices', 'Questions', ['dt13_0', 'dt13_1', 'dt13_2', 'dt13_3']);
+  SETS.esArgBoth = join('Argumentative and discursive', 'Questions', ['esArgTest', 'esArgWrite']);
+  SETS.esDescBoth = join('Descriptive writing', 'Questions', ['esDescTest', 'esDescWrite']);
+
+  root.PRACTICE_SETS = SETS;
+  root.PRACTICE_ID = { 'dt13.0': 'dt13_0', 'dt13.1': 'dt13_1', 'dt13.2': 'dt13_2', 'dt13.3': 'dt13_3', 'esW.1': 'esArgTest', 'esW.3': 'esConn', 'esW.4': 'esDescTest', 'esWp.0': 'esArgWrite', 'esWp.1': 'esArgWrite', 'esWp.2': 'esDescWrite' };
+  root.PRACTICE_GROUP = { dt14: 'dt14', dt15: 'dt15', dt16: 'dt16', dt17: 'dt17', dt18: 'dt18' };
+  root.PRACTICE_TEXT = {
+    '13 · Industrial practices': 'dt13_all', '14 · Business and commercial practices': 'dt14', '15 · Quantity production': 'dt15',
+    '16 · Materials processing in industry': 'dt16', '17 · Quality systems': 'dt17', '18 · Digital technology': 'dt18',
+    'Writing: argumentative and discursive essays': 'esArgBoth', 'Writing: descriptive writing': 'esDescBoth', 'Connectors and opinion phrases': 'esConn'
+  };
+})(window);
+
 window.__startPlanner = function () {
   'use strict';
   var P = window.PLAN;
@@ -1590,7 +1749,7 @@ window.__startPlanner = function () {
           var x = topic(it.id), sc = (sched[it.id] || []).slice().sort(function (a, b) { return a.day < b.day ? -1 : a.day > b.day ? 1 : byStart(a, b); });
           var when = sc.length ? sc.slice(0, 3).map(function (b) { return '<button data-a="goBlock" data-id="' + b.id + '" title="' + esc(b.title) + '">' + esc(fmtShort(b.day)) + '</button>'; }).join('') : '<span class="none">' + (it.r === 2 ? 'you know this: recall only' : it.opt ? 'bonus: only if time' : 'not scheduled') + '</span>';
           return '<div class="it' + (x.s && x.t ? ' fin' : '') + '"><div class="tg"><button class="tgl" data-a="ts" data-id="' + it.id + '" aria-pressed="' + !!x.s + '" aria-label="Studied: ' + esc(it.t) + '"><i>' + ic('check') + '</i>Studied</button><button class="tgl t" data-a="tt" data-id="' + it.id + '" aria-pressed="' + !!x.t + '" aria-label="Tested: ' + esc(it.t) + '"><i>' + ic('check') + '</i>Tested</button></div>' +
-            '<div class="tx"><span>' + esc(it.t) + '</span>' + (it.h ? '<span class="h">' + esc(it.h) + '</span>' : '') + '</div><div class="when">' + when + '</div></div>';
+            '<div class="tx"><span>' + esc(it.t) + '</span>' + (it.h ? '<span class="h">' + esc(it.h) + '</span>' : '') + (setFor(it) ? '<button class="btn sm qb" data-a="qOpen" data-id="' + it.id + '">' + esc(qBtn(it)) + '</button>' : '') + '</div><div class="when">' + when + '</div></div>';
         }).join('') + '</div>';
       }
       out += '</section>';
@@ -1759,20 +1918,82 @@ window.__startPlanner = function () {
   function closeModal() { $('#modal').innerHTML = ''; ui.finish = null; ui.draft = null; }
 
   function subjectOptions(sel) { return P.SUBJKEYS.concat(['mix', 'life']).map(function (k) { return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + SUBJNAME[k] + '</option>'; }).join(''); }
+
+  /* ================= practice questions inside the planner ================= */
+  var wordCache = {};
+  function wordSet(it) {
+    if (wordCache[it.id] !== undefined) return wordCache[it.id];
+    var res = null, w = it.w || '', i = w.indexOf('Words to learn:');
+    if (i >= 0) {
+      var rest = w.slice(i + 15), cut = rest.search(/\.\s+(?:Strong phrase|Similes|Method|Then)/);
+      var list = cut >= 0 ? rest.slice(0, cut) : rest.replace(/\.\s*$/, '');
+      var g = P.GROUP[it.g], lang = g && g.subj === 'es' ? 'Spanish' : g && g.subj === 'pt' ? 'Portuguese' : 'the target language', qs = [];
+      list.split(/,\s*(?![^(]*\))/).forEach(function (p) {
+        var m = p.trim().match(/^(.+?)\s*\((.+)\)\s*\.?$/);
+        if (m) qs.push({ q: 'Say it in ' + lang + ': ' + m[2].trim(), a: m[1].trim() });
+      });
+      if (qs.length >= 3) res = { title: 'Word test', btn: 'Test words', intro: 'You see the English meaning. Say or write the ' + lang + ' word, then check it. Use the ones you miss in your next essay.', qs: qs };
+    }
+    wordCache[it.id] = res; return res;
+  }
+  function setFor(it) {
+    if (!it) return null;
+    var PS = window.PRACTICE_SETS || {}, k = (window.PRACTICE_ID || {})[it.id] || (window.PRACTICE_GROUP || {})[it.g] || (window.PRACTICE_TEXT || {})[it.t];
+    if (k && PS[k]) return PS[k];
+    return wordSet(it);
+  }
+  function qBtn(it) { var s = setFor(it); return (s && s.btn) || 'Questions'; }
+  function renderPractice() {
+    var o = ui.pr, it = o && P.ITEM[o.id], set = setFor(it); if (!set) return closeModal();
+    var st = (S.practice && S.practice[o.id]) || {}, got = 0, rev = 0;
+    set.qs.forEach(function (q, i) { if (st[i] === 1) got++; else if (st[i] === 2) rev++; });
+    var old = $('#modal .sheet'), sc = old ? old.scrollTop : 0;
+    var html = '<div class="scrim" data-a="scrim"><div class="sheet pr" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">' + esc(set.title || 'Questions') + '</h2>' +
+      '<p class="note-sm">' + esc(it.t) + '</p>' + (set.intro ? '<p class="note-sm how">' + esc(set.intro) + '</p>' : '') +
+      '<div class="prog"><b>' + got + '</b> got it · <b>' + rev + '</b> to revise · ' + (set.qs.length - got - rev) + ' left</div>';
+    set.qs.forEach(function (q, i) {
+      var open = ui.prOpen && ui.prOpen[i];
+      html += '<div class="qc' + (st[i] === 1 ? ' ok' : st[i] === 2 ? ' no' : '') + '"><div class="qt"><span class="qn">' + (i + 1) + '</span><span>' + esc(q.q) + (q.m ? ' <em>[' + q.m + (q.m === 1 ? ' mark' : ' marks') + ']</em>' : '') + '</span></div>' +
+        '<button class="btn sm" data-a="qShow" data-i="' + i + '">' + (open ? 'Hide' : (set.btn === 'Test words' ? 'Show the word' : 'Show answer points')) + '</button>' +
+        (open ? '<div class="qa how">' + esc(q.a) + '</div>' : '') +
+        '<div class="qm"><button class="btn sm' + (st[i] === 1 ? ' pri' : '') + '" data-a="qMark" data-i="' + i + '" data-v="1">Got it</button><button class="btn sm' + (st[i] === 2 ? ' pri' : '') + '" data-a="qMark" data-i="' + i + '" data-v="2">Revise again</button></div></div>';
+    });
+    html += '<div class="acts">' + (o.from ? '<button class="btn" data-a="prBack">Back to block</button>' : '') + '<button class="btn" data-a="qReset">Reset marks</button><button class="btn pri" data-a="closeModal">Close</button></div></div></div>';
+    openModal(html);
+    var ns = $('#modal .sheet'); if (ns) ns.scrollTop = sc;
+  }
+  function howFor2(kind, subj) { var h = (P.cfg && P.cfg.how) || {}, k = h[kind]; return k ? (k[subj] || k.default || '') : ''; }
+  function swapHtml() {
+    return '<div class="fld"><span class="lb">Swap this block for another topic</span><select id="swsubj"><option value="">Choose a subject…</option>' +
+      P.SUBJKEYS.map(function (k) { return '<option value="' + k + '">' + esc(SUBJNAME[k]) + '</option>'; }).join('') + '</select>' +
+      '<div class="chk-list" id="swlist" style="display:none"></div><button class="btn sm" id="swbtn" data-a="swapDo" style="display:none">Swap in the ticked topics</button>' +
+      '<span class="note-sm">The topics you swap out go back into the plan for another day.</span></div>';
+  }
+  function fillSwap() {
+    var k = ($('#swsubj') || {}).value, box = $('#swlist'), btn = $('#swbtn'); if (!box) return;
+    if (!k) { box.style.display = 'none'; btn.style.display = 'none'; return; }
+    var html = '';
+    P.GROUPS.filter(function (g) { return g.subj === k; }).forEach(function (g) {
+      html += '<div class="gt">' + esc(g.title) + '</div>' + g.items.map(function (it) {
+        return '<label><input type="checkbox" class="swc" value="' + it.id + '"> <span>' + esc(it.t) + (topic(it.id).s ? ' <em class="note-sm">(studied)</em>' : '') + '</span></label>';
+      }).join('');
+    });
+    box.innerHTML = html; box.style.display = 'grid'; btn.style.display = '';
+  }
   function openBlockModal(b, isNew) {
     ui.draft = { block: JSON.parse(JSON.stringify(b)), isNew: !!isNew };
     var d = ui.draft.block, topicsHtml = '';
     if (d.items.length) {
       topicsHtml = '<div class="fld"><span class="lb">Topics in this block</span><div class="chk-list">' + d.items.map(function (id) {
         var it = P.ITEM[id], x = topic(id);
-        return '<label><input type="checkbox" data-a="modalTS" data-id="' + id + '"' + (x.s ? ' checked' : '') + '> <span>' + esc(it.t) + '</span></label>';
+        return '<div class="trow"><label><input type="checkbox" data-a="modalTS" data-id="' + id + '"' + (x.s ? ' checked' : '') + '> <span>' + esc(it.t) + '</span></label>' + (setFor(it) ? '<button class="btn sm" data-a="qOpen" data-id="' + id + '" data-from="' + d.id + '">' + esc(qBtn(it)) + '</button>' : '') + '</div>';
       }).join('') + '</div><span class="note-sm">Ticking here marks the topic Studied right away.</span></div>';
     }
     var html = '<div class="scrim" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">' + (isNew ? 'New study block' : 'Study block') + '</h2>' +
       '<div class="fld"><label for="mtitle">Title</label><input id="mtitle" value="' + esc(d.title) + '"></div>' +
       '<div class="two"><div class="fld"><label for="msubj">Subject</label><select id="msubj">' + subjectOptions(d.subj) + '</select></div><div class="fld"><label for="mdur">Length (minutes)</label><input id="mdur" type="number" min="5" max="480" step="5" value="' + d.dur + '"></div></div>' +
       '<div class="two"><div class="fld"><label for="mday">Day</label><input id="mday" type="date" value="' + d.day + '"></div><div class="fld"><label for="mstart">Start</label><input id="mstart" type="time" step="300" value="' + d.start + '"></div></div>' +
-      topicsHtml +
+      topicsHtml + (isNew || d.kind === 'custom' ? '' : swapHtml()) +
       (d.how ? '<div class="fld"><span class="lb">How to do it</span><p class="how">' + esc(d.how) + '</p></div>' : '') +
       '<div class="fld"><label for="mnote">Notes</label><textarea id="mnote" placeholder="What to bring, what went wrong, what to redo">' + esc(d.note || '') + '</textarea></div>' +
       (isNew ? '' : '<div class="fld"><span class="lb">Timer</span><div class="dur" id="durs">' + [25, 45, 60, 90, 120].map(function (m) { return '<button class="btn sm" data-a="startLen" data-min="' + m + '">' + m + ' min</button>'; }).join('') + '<button class="btn sm pri" data-a="startLen" data-min="' + d.dur + '">' + ic('play') + ' Start ' + hm(d.dur) + '</button></div></div>') +
@@ -1916,6 +2137,45 @@ window.__startPlanner = function () {
         ui.fsel = friendKey(c.n); save(); ui.keepScroll = true; render(); toast('Added ' + c.n + '.');
       }, function () { toast('That is not a valid code. Copy the whole text, starting with MP1.'); });
     },
+    qOpen: function (el) {
+      if (el.dataset.from && ui.draft && ui.draft.block && !ui.draft.isNew) { var f = readBlockForm(), real = blockById(f.id); if (real) { Object.assign(real, f); save(); } }
+      ui.pr = { id: el.dataset.id, from: el.dataset.from || '' }; ui.prOpen = {}; renderPractice();
+    },
+    qShow: function (el) { if (!ui.prOpen) ui.prOpen = {}; ui.prOpen[el.dataset.i] = !ui.prOpen[el.dataset.i]; renderPractice(); },
+    qMark: function (el) {
+      var o = ui.pr, set = setFor(P.ITEM[o.id]); if (!set) return;
+      if (!S.practice) S.practice = {};
+      var st = S.practice[o.id] || (S.practice[o.id] = {}), i = el.dataset.i, v = +el.dataset.v;
+      if (st[i] === v) delete st[i]; else st[i] = v;
+      var got = 0; set.qs.forEach(function (q, k) { if (st[k] === 1) got++; });
+      var all = got === set.qs.length;
+      if (all) { var x = S.topics[o.id] || (S.topics[o.id] = { s: 0, t: 0 }); x.s = 1; x.t = 1; }
+      save(); renderPractice();
+      if (all) toast('All questions done. The topic is marked Studied and Tested.');
+    },
+    qReset: function () { var o = ui.pr; if (o && S.practice) { delete S.practice[o.id]; save(); ui.prOpen = {}; renderPractice(); } },
+    prBack: function () { var b = ui.pr && blockById(ui.pr.from); ui.pr = null; ui.prOpen = {}; if (b) openBlockModal(b, false); else closeModal(); },
+    swapDo: function () {
+      var f = readBlockForm(), r = blockById(f.id); if (!r) return;
+      var ids = $$('#swlist input.swc:checked').map(function (x) { return x.value; }).filter(function (id) { return P.ITEM[id]; });
+      if (!ids.length) { toast('Tick at least one topic to swap in.'); return; }
+      var first = P.ITEM[ids[0]], g0 = P.GROUP[first.g], ff = first.f.replace('o', '').replace('v', '');
+      var kind = ff === 'p' || ff === 'px' ? 'practice' : ff === 'x' ? 'drill' : 'learn';
+      var gt = [], seen = {}; ids.forEach(function (id) { var gk = P.ITEM[id].g; if (!seen[gk]) { seen[gk] = 1; gt.push(P.GROUP[gk].title); } });
+      var old = r.items.slice();
+      Object.assign(r, f);
+      r.items = ids; r.subj = g0.subj; r.kind = kind;
+      if (kind === 'learn' || kind === 'drill') { r.title = gt.length > 1 ? gt.slice(0, 2).join(' + ') : gt[0]; r.sub = ids.map(function (id) { return P.label(P.ITEM[id].t); }).join(' · '); }
+      else { r.title = P.label(first.t); r.sub = gt[0]; }
+      r.how = howFor2(kind, r.subj);
+      if (kind === 'learn' || kind === 'drill') {
+        var hs = [], hseen = {}; ids.forEach(function (id) { var it = P.ITEM[id], h = it.w || howFor2(it.f.indexOf('x') >= 0 ? 'drill' : 'learn', r.subj); if (h && !hseen[h]) { hseen[h] = 1; hs.push(h); } });
+        if (ids.some(function (id) { return P.ITEM[id].w; })) r.how = hs.join('\n\n');
+      }
+      r.moved = true; r.done = false;
+      replan(); save(); closeModal(); render();
+      toast('Swapped to ' + SUBJNAME[r.subj] + '. ' + (old.length ? 'The topic you swapped out goes back into the plan.' : ''));
+    },
     frSel: function (el) { ui.fsel = el.dataset.k; ui.keepScroll = true; render(); },
     frTog: function (el) { var k = el.dataset.k, fl = friendList(); var cur = ui.ftog[k] != null ? ui.ftog[k] : k === ui.fsel; ui.ftog[k] = !cur; ui.keepScroll = true; render(); },
     frDel: function (el) { var k = el.dataset.k; if (S.friends) delete S.friends[k]; ui.fsel = ''; save(); ui.keepScroll = true; render(); toast('Friend removed.'); },
@@ -1969,7 +2229,7 @@ window.__startPlanner = function () {
     fn(el, e);
   });
   document.addEventListener('change', function (e) {
-    var el = e.target; if (el.matches && el.matches('input[type=checkbox][data-a="modalTS"]')) A.modalTS(el, e);
+    var el = e.target; if (el.matches && el.matches('input[type=checkbox][data-a="modalTS"]')) A.modalTS(el, e); if (el.id === 'swsubj') fillSwap();
   });
   document.addEventListener('input', function (e) {
     if (e.target.id === 'frname') { if (!S.me) S.me = {}; S.me.name = e.target.value.slice(0, 30); save(); return; }
@@ -2062,7 +2322,7 @@ window.__startPlanner = function () {
     if (P.THEME === 'benfica') { document.documentElement.classList.add('stadium'); document.documentElement.setAttribute('data-theme', 'dark'); }
     var ft = $('#foot'); if (ft && P.CREDIT) ft.textContent = P.CREDIT;
     S = loadLocal() || seed();
-    if (!S.sessions) S.sessions = []; if (!S.topics) S.topics = {}; if (!S.rate) S.rate = {}; if (!S.friends) S.friends = {};
+    if (!S.sessions) S.sessions = []; if (!S.practice) S.practice = {}; if (!S.topics) S.topics = {}; if (!S.rate) S.rate = {}; if (!S.friends) S.friends = {};
     var allKeys = P.GROUPS.map(function (g) { return g.key; });
     if (!S.groupKeys) S.groupKeys = allKeys.filter(function (k) { return (P.cfg.added || []).indexOf(k) < 0; });
     var verChanged = !!P.cfg.planVer && S.planVer !== P.cfg.planVer;
